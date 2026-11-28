@@ -191,7 +191,7 @@ class ContestCard extends StatelessWidget {
                     TextSpan(text: '댕냥이', style: TextStyle(fontWeight: FontWeight.w800)),
                   ]), style: TextStyle(fontSize: 22, letterSpacing: -0.8, height: 1.15, color: Color(0xFF3A2A00))),
                   const SizedBox(height: 4),
-                  const Text('첫 주인공을 기다리고 있어요', style: TextStyle(fontSize: 12.5, color: Color(0xFF7A5A10), fontWeight: FontWeight.w500)),
+                  const Text('첫 주인공을 기다려요', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12.5, color: Color(0xFF7A5A10), fontWeight: FontWeight.w500)),
                 ]),
               ),
               // 시상대: 가운데 1위가 높게
@@ -207,7 +207,7 @@ class ContestCard extends StatelessWidget {
             ]),
             const SizedBox(height: 12),
             Row(children: [
-              const Expanded(child: Text('강아지·고양이 따로 · 우리 구와 전국 순위', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11.5, color: Color(0xFF7A5A10)))),
+              const Expanded(child: Text('강아지·고양이 따로 · 구·전국 순위', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11.5, color: Color(0xFF7A5A10)))),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
                 decoration: BoxDecoration(color: const Color(0xFF3A2A00), borderRadius: BorderRadius.circular(20)),
@@ -381,10 +381,10 @@ class _ToolGridState extends State<ToolGrid> {
     final c = widget.complex;
     void go(Widget p) => _push(context, p).then((_) => _load());
     final cards = <_Tool>[
-      _Tool('food', '사료·물', '계산', '몸무게만 넣으면 하루 양이 나와요', () => go(const PetCalcPage())),
-      _Tool('weather', '몸무게', '기록', weight.isEmpty ? '달마다 적어 두면 변화가 보여요' : weight, () => go(const PetCalcPage()), hot: weight.isNotEmpty),
-      _Tool('search', '실종·구조', '공고', '우리 동네 보호 중인 아이들', () => go(PetLostPage(complex: c))),
-      _Tool('', '같이', '갈 곳', trip.isEmpty ? '함께 들어갈 수 있는 여행지·카페' : trip, () => go(PetTripPage(complex: c)), art: 'pet_trip', hot: trip.isNotEmpty),
+      _Tool('food', '사료·물', '계산', '몸무게로 하루 양 계산', () => go(const PetCalcPage())),
+      _Tool('', '몸무게', '기록', weight.isEmpty ? '달마다 변화 보기' : weight, () => go(const PetCalcPage()), art: 'pet_kids', hot: weight.isNotEmpty),
+      _Tool('search', '실종·구조', '공고', '보호 중인 아이들', () => go(PetLostPage(complex: c))),
+      _Tool('', '같이', '갈 곳', trip.isEmpty ? '함께 가는 여행지·카페' : trip, () => go(PetTripPage(complex: c)), art: 'pet_trip', hot: trip.isNotEmpty),
     ];
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       const CastleHead('생활', '도구'),
@@ -415,14 +415,14 @@ class _Tool extends StatelessWidget {
             decoration: cardBox(),
             padding: const EdgeInsets.fromLTRB(14, 13, 12, 13),
             child: SizedBox(
-              height: 74,
+              height: 58,
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Row(children: [
                   Expanded(child: MixTitle(bold, ' $thin', size: 14.5)),
                   if (art != null) Image.asset('assets/art/$art.png', width: 30, height: 30, filterQuality: FilterQuality.medium) else LineIcon(icon, size: 28),
                 ]),
                 const Spacer(),
-                Text(sub, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11.5, color: hot ? kBlue : kSub, fontWeight: hot ? FontWeight.w600 : FontWeight.w400, height: 1.35, letterSpacing: -0.2)),
+                Text(sub, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11.5, color: hot ? kBlue : kSub, fontWeight: hot ? FontWeight.w600 : FontWeight.w400, height: 1.35, letterSpacing: -0.2)),
               ]),
             ),
           ),

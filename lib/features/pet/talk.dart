@@ -342,9 +342,9 @@ class _Invite extends StatelessWidget {
           const SizedBox(width: 10),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(loggedIn ? '첫 이야기를 남겨 보세요' : '$room 반려인 이웃과 이야기해요', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800, letterSpacing: -0.4)),
+              Text(loggedIn ? '첫 이야기를 남겨 보세요' : '$room 반려인 이웃 이야기', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800, letterSpacing: -0.4)),
               const SizedBox(height: 3),
-              Text(loggedIn ? '우리 아이 자랑, 산책 친구, 병원 후기 무엇이든' : '로그인하면 이웃 글을 보고 스티커로 답할 수 있어요', style: T.small),
+              Text(loggedIn ? '우리 아이 자랑, 산책 친구, 병원 후기 무엇이든' : '로그인하면 스티커로 답해요', maxLines: 1, overflow: TextOverflow.ellipsis, style: T.small),
             ]),
           ),
           const Icon(Icons.chevron_right, size: 18, color: kMute),
