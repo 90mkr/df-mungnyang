@@ -39,6 +39,21 @@ def run(b, tag, W, H, home=True):
     ctx.close()
 
 
+def page(b, tag, W, H, name, no):
+    """안쪽 화면 하나 (주소 뒤 ?demo=이름) — 첫 화면과 한 번 내린 화면"""
+    ctx = b.new_context(viewport={"width": W, "height": H}, device_scale_factor=2, locale="ko-KR")
+    ctx.add_init_script("localStorage.setItem('flutter.complex', %s);" % json.dumps(json.dumps(json.dumps(HOME, ensure_ascii=False))))
+    pg = ctx.new_page()
+    pg.goto(URL + "?demo=" + name, wait_until="networkidle", timeout=90000)
+    time.sleep(12)
+    pg.screenshot(path=f"{OUT}/{tag}_{no}_{name}.png")
+    pg.mouse.move(W / 2, H * 0.6)
+    pg.mouse.wheel(0, H - 220)
+    time.sleep(2)
+    pg.screenshot(path=f"{OUT}/{tag}_{no + 1}_{name}_2.png")
+    ctx.close()
+
+
 def demo(b, tag, W, H):
     """콘테스트 순위 화면 (보기 자료)"""
     ctx = b.new_context(viewport={"width": W, "height": H}, device_scale_factor=2, locale="ko-KR")
@@ -67,6 +82,12 @@ with sync_playwright() as p:
             run(b, tag, W, H, home)
         except Exception as e:
             log.append(f"[{tag}] 오류: {e}")
+    for tag, W, H in (("phone", 390, 844), ("tablet", 1180, 820)):
+        for i, name in enumerate(["kids", "kidform", "calc", "trip", "night"]):
+            try:
+                page(b, tag, W, H, name, 30 + i * 2)
+            except Exception as e:
+                log.append(f"[{tag} {name}] 오류: {e}")
     for tag, W, H in (("phone", 390, 844), ("tablet", 1180, 820)):
         try:
             demo(b, tag, W, H)

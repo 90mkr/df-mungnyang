@@ -12,6 +12,7 @@ import '../../core/nav.dart';
 import '../../core/theme.dart';
 import '../../core/ui.dart';
 import 'data.dart';
+import 'deco.dart';
 
 const kPetGreen = Color(0xFF16A34A);
 
@@ -189,10 +190,15 @@ class _PetEmergencyPageState extends State<PetEmergencyPage> {
     final top = night.isNotEmpty ? night.first : (near.isNotEmpty ? near.first : null);
     return DetailPage(
       title: '응급·24시 동물병원',
-      icon: 'night',
+      icon: 'pet',
+      white: false,
       actions: [
         if (!loading && top != null)
-          TextButton(onPressed: () => setState(() => map = !map), child: Text(map ? '목록 보기' : '지도 보기', style: const TextStyle(fontWeight: FontWeight.w700))),
+          TextButton.icon(
+            onPressed: () => setState(() => map = !map),
+            icon: Icon(map ? Icons.view_agenda_outlined : Icons.location_on_outlined, size: 18, color: kGold),
+            label: Text(map ? '목록 보기' : '지도 보기', style: const TextStyle(fontWeight: FontWeight.w700, color: kPoint)),
+          ),
       ],
       body: loading
           ? const PetLoading('밤에도 여는 동물병원을 찾고 있어요')
@@ -203,29 +209,80 @@ class _PetEmergencyPageState extends State<PetEmergencyPage> {
                       for (final x in night.take(40)) petPoint(x.$1, x.$2),
                       for (final x in near.where((x) => !x.$1.night).take(80)) petPoint(x.$1, x.$2),
                     ])
-                  : ListView(padding: const EdgeInsets.fromLTRB(kPad, 14, kPad, 30), children: [
-                      Text(fromGps ? '지금 계신 곳에서 가까운 순' : '${widget.complex.name} 기준 · 위치를 켜면 지금 계신 곳 기준', style: T.small),
-                      const SizedBox(height: 10),
-                      _Hero(p: top.$1, m: top.$2, night: night.isNotEmpty, nightNow: nightNow),
-                      if (night.length > 1) ...[
-                        const SizedBox(height: 24),
-                        const MixTitle('밤에도 여는', '다른 병원', size: 15),
-                        const SizedBox(height: 4),
-                        for (final x in night.skip(1).take(10)) PetRow(p: x.$1, m: x.$2),
-                      ],
-                      if (near.isNotEmpty) ...[
-                        const SizedBox(height: 24),
-                        MixTitle('가까운', nightNow ? '동물병원 · 지금은 닫았을 수 있어요' : '동물병원', size: 15),
-                        const SizedBox(height: 4),
-                        for (final x in near.where((x) => !x.$1.night).take(10)) Opacity(opacity: nightNow ? 0.5 : 1, child: PetRow(p: x.$1, m: x.$2)),
-                      ],
-                      const SizedBox(height: 18),
-                      const _FirstAid(),
-                      const SizedBox(height: 14),
-                      const PetNote(),
+                  : ListView(padding: const EdgeInsets.only(bottom: 30), children: [
+                      // 그림 배너 (대표님 시안 11-28)
+                      AspectRatio(
+                        aspectRatio: 821 / 204,
+                        child: Stack(fit: StackFit.expand, children: [
+                          Image.asset('assets/art/pet_er_banner.png', fit: BoxFit.cover, alignment: Alignment.centerRight, filterQuality: FilterQuality.medium),
+                          Align(
+                            alignment: Alignment.centerLeft,
+                            child: Padding(
+                              padding: const EdgeInsets.only(left: kPad + 10),
+                              child: FractionallySizedBox(
+                                widthFactor: 0.48,
+                                alignment: Alignment.centerLeft,
+                                child: const FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  alignment: Alignment.centerLeft,
+                                  child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+                                    Text('우리 아이가\n아플 땐 언제든지', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w400, color: Color(0xFF4A3524), letterSpacing: -0.6, height: 1.3)),
+                                    SizedBox(height: 2),
+                                    Row(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.end, children: [
+                                      Hilite('24시 응급', size: 21),
+                                      Text(' 동물병원', style: TextStyle(fontSize: 21, fontWeight: FontWeight.w400, color: Color(0xFF4A3524), letterSpacing: -0.8, height: 1.25)),
+                                    ]),
+                                  ]),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ]),
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(kPad - 6, 6, kPad - 6, 0),
+                        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                          _Hero(p: top.$1, m: top.$2, night: night.isNotEmpty, nightNow: nightNow),
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(8, 8, 8, 0),
+                            child: Text(fromGps ? '지금 계신 곳에서 가까운 순' : '${widget.complex.name} 기준 · 위치를 켜면 지금 계신 곳 기준', style: T.tiny),
+                          ),
+                          if (night.length > 1) ...[
+                            const SizedBox(height: 20),
+                            const _Head(Icons.nightlight_round, '밤에도 여는', '다른 병원'),
+                            for (final x in night.skip(1).take(10)) PetRow(p: x.$1, m: x.$2),
+                          ],
+                          if (near.isNotEmpty) ...[
+                            const SizedBox(height: 22),
+                            _Head(Icons.location_on_outlined, '가까운', nightNow ? '동물병원 · 지금은 닫았을 수 있어요' : '동물병원'),
+                            for (final x in near.where((x) => !x.$1.night).take(10)) Opacity(opacity: nightNow ? 0.5 : 1, child: PetRow(p: x.$1, m: x.$2)),
+                          ],
+                          const SizedBox(height: 18),
+                          const _FirstAid(),
+                          const SizedBox(height: 14),
+                          const PetNote(),
+                        ]),
+                      ),
                     ]),
     );
   }
+}
+
+// 작은 제목: 주황 아이콘 + 굵은 말 + 가는 말
+class _Head extends StatelessWidget {
+  final IconData icon;
+  final String bold, thin;
+  const _Head(this.icon, this.bold, this.thin);
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.fromLTRB(6, 0, 6, 2),
+        child: Row(children: [
+          Icon(icon, size: 22, color: kGold),
+          const SizedBox(width: 7),
+          Expanded(child: MixTitle(bold, thin, size: 17)),
+          const PawMark(size: 20, turn: -0.3),
+        ]),
+      );
 }
 
 class _Hero extends StatelessWidget {
@@ -235,40 +292,106 @@ class _Hero extends StatelessWidget {
   const _Hero({required this.p, required this.m, required this.night, required this.nightNow});
   @override
   Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.fromLTRB(18, 18, 18, 16),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: kLine),
-          boxShadow: [BoxShadow(color: kPoint.withValues(alpha: 0.08), blurRadius: 18)],
-        ),
-        child: InkWell(
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 14),
+        decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(24), boxShadow: [BoxShadow(color: const Color(0xFF6B4A1E).withValues(alpha: 0.09), blurRadius: 20)]),
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
           onTap: () => showPetPlace(context, p, m),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Row(children: [
-              Text(night ? '가장 가까운 24시·응급 병원' : '가장 가까운 동물병원', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: kPoint)),
-              const Spacer(),
-              if (night) const Pill('밤에도 진료', color: kPetGreen, bg: Color(0xFFE5F6EC)),
-            ]),
-            const SizedBox(height: 8),
-            Text(p.name, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800, letterSpacing: -0.6, height: 1.2)),
-            const SizedBox(height: 8),
-            Text.rich(TextSpan(children: [
-              TextSpan(text: m < 1200 ? '걸어서 ' : '차로 ', style: const TextStyle(fontSize: 15, color: kSub)),
-              TextSpan(text: petDist(m).split(' ').last, style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w800, color: kInk, letterSpacing: -0.6)),
-              TextSpan(text: '  ${distText(m)}', style: const TextStyle(fontSize: 14, color: kSub)),
-            ])),
-            if (p.addr.isNotEmpty) ...[const SizedBox(height: 4), Text(p.addr, style: T.small, maxLines: 1, overflow: TextOverflow.ellipsis)],
-            const SizedBox(height: 14),
-            Row(children: [
-              Expanded(child: _CallBtn(p: p, h: 56, primary: false)),
-              const SizedBox(width: 10),
-              Expanded(child: Btn('길안내', icon: 'route', primary: true, h: 56, onTap: () => startNav(context, name: p.name, lat: p.lat, lng: p.lng))),
+              Flexible(
+                child: Container(
+                  padding: const EdgeInsets.fromLTRB(9, 5, 12, 5),
+                  decoration: BoxDecoration(color: const Color(0xFFFFEDE3), borderRadius: BorderRadius.circular(14)),
+                  child: Row(mainAxisSize: MainAxisSize.min, children: [
+                    const Icon(Icons.notifications_active_rounded, size: 15, color: Color(0xFFE5503C)),
+                    const SizedBox(width: 5),
+                    Flexible(child: Text(night ? '가장 가까운 24시·응급 병원' : '가장 가까운 동물병원', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: Color(0xFF9A3A1E), letterSpacing: -0.3))),
+                  ]),
+                ),
+              ),
+              const SizedBox(width: 8),
+              if (night)
+                Container(
+                  padding: const EdgeInsets.fromLTRB(9, 5, 12, 5),
+                  decoration: BoxDecoration(color: const Color(0xFFE5F6EC), borderRadius: BorderRadius.circular(14)),
+                  child: const Row(mainAxisSize: MainAxisSize.min, children: [
+                    Icon(Icons.nightlight_round, size: 14, color: kPetGreen),
+                    SizedBox(width: 4),
+                    Text('밤에도 진료', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: kPetGreen, letterSpacing: -0.3)),
+                  ]),
+                ),
             ]),
             const SizedBox(height: 10),
-            Text(!night && nightNow ? '근처에 24시 병원을 찾지 못했어요. 가기 전에 꼭 전화로 진료 중인지 확인해 주세요.' : '가기 전에 전화로 지금 진료 중인지 확인하면 기다리는 시간이 줄어요.',
-                style: T.tiny),
+            Text(p.name, style: const TextStyle(fontSize: 21, fontWeight: FontWeight.w800, letterSpacing: -0.7, height: 1.2)),
+            const SizedBox(height: 8),
+            Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Container(
+                    padding: const EdgeInsets.fromLTRB(10, 5, 13, 5),
+                    decoration: BoxDecoration(color: const Color(0xFFFFF1D6), borderRadius: BorderRadius.circular(16)),
+                    child: Row(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.end, children: [
+                      Padding(padding: const EdgeInsets.only(bottom: 3), child: Icon(m < 1200 ? Icons.directions_walk_rounded : Icons.directions_car_filled_outlined, size: 17, color: kGold)),
+                      const SizedBox(width: 4),
+                      Padding(padding: const EdgeInsets.only(bottom: 2), child: Text(m < 1200 ? '걸어서 ' : '차로 ', style: const TextStyle(fontSize: 13.5, color: kSub))),
+                      Text(petDist(m).split(' ').last, style: const TextStyle(fontSize: 21, fontWeight: FontWeight.w800, color: Color(0xFF7A2E12), letterSpacing: -0.6, height: 1.1)),
+                      Padding(padding: const EdgeInsets.only(bottom: 2), child: Text('  (${distText(m)})', style: const TextStyle(fontSize: 12.5, color: kSub))),
+                    ]),
+                  ),
+                  if (p.addr.isNotEmpty) ...[
+                    const SizedBox(height: 9),
+                    Row(children: [
+                      const Icon(Icons.location_on_outlined, size: 15, color: kGold),
+                      const SizedBox(width: 4),
+                      Expanded(child: Text(p.addr, style: T.small, maxLines: 1, overflow: TextOverflow.ellipsis)),
+                    ]),
+                  ],
+                ]),
+              ),
+              Image.asset('assets/art/pet_hosp_big.png', width: 98, filterQuality: FilterQuality.medium),
+            ]),
+            const SizedBox(height: 14),
+            Row(children: [
+              Expanded(child: _PillBtn('전화', Icons.call_outlined, filled: false, onTap: () => callPet(context, p))),
+              const SizedBox(width: 10),
+              Expanded(child: _PillBtn('길안내', Icons.route_rounded, filled: true, onTap: () => startNav(context, name: p.name, lat: p.lat, lng: p.lng))),
+            ]),
+            const SizedBox(height: 11),
+            Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              const Padding(padding: EdgeInsets.only(top: 1), child: Icon(Icons.info_rounded, size: 13, color: kMute)),
+              const SizedBox(width: 5),
+              Expanded(
+                child: Text(!night && nightNow ? '근처에 24시 병원을 찾지 못했어요. 가기 전에 꼭 전화로 진료 중인지 확인해 주세요.' : '가기 전에 전화로 지금 진료 중인지 확인하면 기다리는 시간이 줄어요.', style: T.tiny),
+              ),
+            ]),
           ]),
+        ),
+      );
+}
+
+class _PillBtn extends StatelessWidget {
+  final String text;
+  final IconData icon;
+  final bool filled;
+  final VoidCallback onTap;
+  const _PillBtn(this.text, this.icon, {required this.filled, required this.onTap});
+  @override
+  Widget build(BuildContext context) => Material(
+        color: filled ? const Color(0xFF7A3F1C) : Colors.white,
+        borderRadius: BorderRadius.circular(26),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(26),
+          onTap: onTap,
+          child: Container(
+            height: 52,
+            decoration: BoxDecoration(borderRadius: BorderRadius.circular(26), border: filled ? null : Border.all(color: const Color(0xFFD9A46A))),
+            child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+              Icon(icon, size: 20, color: filled ? Colors.white : const Color(0xFFB8742A)),
+              const SizedBox(width: 7),
+              Text(text, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: filled ? Colors.white : kInk)),
+            ]),
+          ),
         ),
       );
 }
@@ -312,33 +435,45 @@ class PetRow extends StatelessWidget {
   final double m;
   const PetRow({super.key, required this.p, required this.m});
   @override
-  Widget build(BuildContext context) => InkWell(
-        onTap: () => showPetPlace(context, p, m),
-        child: Container(
-          padding: const EdgeInsets.symmetric(vertical: 11),
-          decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: kLine))),
-          child: Row(children: [
-            SizedBox(
-              width: 54,
-              child: Column(children: [
-                Text(distText(m), style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w800, letterSpacing: -0.4)),
-                Text(m < 1200 ? '걸어서' : '차로', style: T.tiny),
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.only(top: 9),
+        child: Material(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(18),
+          child: InkWell(
+            borderRadius: BorderRadius.circular(18),
+            onTap: () => showPetPlace(context, p, m),
+            child: Ink(
+              decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(18), boxShadow: kShadow),
+              padding: const EdgeInsets.fromLTRB(10, 9, 2, 9),
+              child: Row(children: [
+                SizedBox(
+                  width: 62,
+                  child: Column(mainAxisSize: MainAxisSize.min, children: [
+                    Image.asset('assets/art/pet_hosp.png', width: 30, height: 30, filterQuality: FilterQuality.medium),
+                    const SizedBox(height: 2),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                      decoration: BoxDecoration(color: const Color(0xFFFFF1D6), borderRadius: BorderRadius.circular(10)),
+                      child: Text(distText(m), maxLines: 1, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800, letterSpacing: -0.3)),
+                    ),
+                  ]),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Row(children: [
+                      Flexible(child: Text(p.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w800, letterSpacing: -0.5, height: 1.25))),
+                      if (p.night) ...[const SizedBox(width: 6), const Pill('24시·응급', color: kPetGreen, bg: Color(0xFFE5F6EC))],
+                    ]),
+                    const SizedBox(height: 3),
+                    Text(p.addr.isEmpty ? p.sub : p.addr, maxLines: 1, overflow: TextOverflow.ellipsis, style: T.small),
+                  ]),
+                ),
+                IconButton(tooltip: '전화', onPressed: () => callPet(context, p), icon: const Icon(Icons.call_outlined, size: 23, color: Color(0xFFB8742A))),
               ]),
             ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Row(children: [
-                  Flexible(child: Text(p.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: T.title)),
-                  if (p.night) ...[const SizedBox(width: 6), const Pill('24시·응급', color: kPetGreen, bg: Color(0xFFE5F6EC))],
-                ]),
-                const SizedBox(height: 2),
-                Text(p.addr.isEmpty ? p.sub : p.addr, maxLines: 1, overflow: TextOverflow.ellipsis, style: T.small),
-              ]),
-            ),
-            const SizedBox(width: 4),
-            IconButton(tooltip: '전화', onPressed: () => callPet(context, p), icon: const LineIcon('phone', size: 24)),
-          ]),
+          ),
         ),
       );
 }

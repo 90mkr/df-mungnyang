@@ -9,6 +9,7 @@ import 'package:flutter/material.dart';
 import '../../core/data.dart';
 import '../../core/theme.dart';
 import '../../core/ui.dart';
+import 'deco.dart';
 import 'kids.dart';
 
 // ---------------- 몸무게 기록 ----------------
@@ -130,44 +131,59 @@ class _PetCalcPageState extends State<PetCalcPage> {
       title: '사료량·물 계산기',
       icon: 'pet',
       white: false,
-      body: ListView(padding: const EdgeInsets.fromLTRB(kPad, 16, kPad, 30), children: [
-        if (kids.value.isNotEmpty) ...[
-          Wrap(spacing: 6, runSpacing: 6, children: [
-            for (final k in kids.value) ChoiceChipBox(k.name, on: kid?.id == k.id, onTap: () => setState(() => _pick(k))),
-          ]),
-          const SizedBox(height: 12),
-        ] else ...[
-          Wrap(spacing: 6, children: [
-            ChoiceChipBox('강아지', on: !cat, onTap: () => setState(() => cat = false)),
-            ChoiceChipBox('고양이', on: cat, onTap: () => setState(() => cat = true)),
-          ]),
-          const SizedBox(height: 12),
-        ],
-        // 결과 — 맨 위에 크게
-        Container(
-          decoration: cardBox(),
-          padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
-          child: Row(children: [
-            Expanded(child: _big('하루 사료', grams <= 0 ? '-' : '${grams.round()}g', '약 ${need.round()}kcal · 두 번 나누면 ${(grams / 2).round()}g씩')),
-            Container(width: 1, height: 54, color: kLine),
-            const SizedBox(width: 16),
-            Expanded(child: _big('하루 물', water <= 0 ? '-' : '${water.round()}ml', '종이컵 약 ${(water / 180).toStringAsFixed(1)}잔')),
-          ]),
-        ),
+      body: ListView(padding: const EdgeInsets.fromLTRB(kPad, 14, kPad, 30), children: [
+        // 위: 고르기 칸 + 오른쪽 강아지·고양이 그림 (대표님 시안 11-28) — 그림이 결과 카드 위로 살짝 걸침
+        Stack(clipBehavior: Clip.none, children: [
+          Padding(
+            padding: const EdgeInsets.only(top: 64),
+            child: Container(
+              decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(22), boxShadow: kShadow),
+              padding: const EdgeInsets.fromLTRB(18, 18, 14, 16),
+              child: IntrinsicHeight(
+                child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Expanded(child: _big('assets/art/pet_bowl.png', '하루 사료', grams <= 0 ? '-' : '${grams.round()}g', '약 ${need.round()}kcal · 두 번 나누면 ${(grams / 2).round()}g씩')),
+                  Container(width: 1, margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 4), color: kLine),
+                  Expanded(child: _big('assets/art/pet_water.png', '하루 물', water <= 0 ? '-' : '${water.round()}ml', '종이컵 약 ${(water / 180).toStringAsFixed(1)}잔')),
+                ]),
+              ),
+            ),
+          ),
+          Positioned(right: -4, top: -12, child: Image.asset('assets/art/pet_calc_hero.png', width: 138, filterQuality: FilterQuality.medium)),
+          Positioned(
+            left: 0,
+            top: 6,
+            right: 138,
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(children: [
+                if (kids.value.isNotEmpty)
+                  for (final k in kids.value) ...[
+                    FaceChip(k.name, img: k.kind == '고양이' ? 'assets/art/pet_face_cat.png' : 'assets/icons/pet.png', on: kid?.id == k.id, onTap: () => setState(() => _pick(k))),
+                    const SizedBox(width: 8),
+                  ]
+                else ...[
+                  FaceChip('강아지', img: 'assets/icons/pet.png', on: !cat, onTap: () => setState(() => cat = false)),
+                  const SizedBox(width: 8),
+                  FaceChip('고양이', img: 'assets/art/pet_face_cat.png', on: cat, onTap: () => setState(() => cat = true)),
+                ],
+              ]),
+            ),
+          ),
+        ]),
         const SizedBox(height: 14),
         Container(
-          decoration: cardBox(),
-          padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+          decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(22), boxShadow: kShadow),
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 18),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            _row('몸무게', kgCtl, 'kg', (v) => setState(() => kg = double.tryParse(v) ?? 0)),
+            _row(const Icon(Icons.monitor_weight_outlined, size: 22, color: kGold), '몸무게', kgCtl, 'kg', (v) => setState(() => kg = double.tryParse(v) ?? 0)),
             const SizedBox(height: 10),
-            _row('사료 100g 열량', foodCtl, 'kcal', (v) => setState(() => kcal100 = int.tryParse(v) ?? 0)),
-            Padding(padding: const EdgeInsets.only(top: 4, left: 2), child: Text('사료 포장지 성분표의 「대사 에너지」 값이에요. 모르면 370 그대로 두세요.', style: T.tiny)),
-            const SizedBox(height: 14),
-            Text('생활', style: T.small),
-            const SizedBox(height: 6),
-            Wrap(spacing: 6, runSpacing: 6, children: [
-              for (final l in kLife) ChoiceChipBox(l.$2, on: life == l.$1, onTap: () => setState(() => life = l.$1)),
+            _row(Image.asset('assets/art/pet_bowl.png', width: 24, height: 24), '사료 100g 열량', foodCtl, 'kcal', (v) => setState(() => kcal100 = int.tryParse(v) ?? 0)),
+            const Padding(padding: EdgeInsets.only(top: 8, left: 2), child: Text('사료 포장지 성분표의 「대사 에너지」 값이에요. 모르면 370 그대로 두세요.', style: T.tiny)),
+            Container(height: 1, margin: const EdgeInsets.symmetric(vertical: 14), color: kLine),
+            const IconLabel(Icons.pets_outlined, '생활'),
+            const SizedBox(height: 2),
+            Wrap(spacing: 8, runSpacing: 8, children: [
+              for (final l in kLife) FaceChip(l.$2, on: life == l.$1, onTap: () => setState(() => life = l.$1)),
             ]),
           ]),
         ),
@@ -193,7 +209,15 @@ class _PetCalcPageState extends State<PetCalcPage> {
           ),
         ],
         const SizedBox(height: 14),
-        Text('일반적인 수의 영양 기준으로 계산한 참고값이에요. 아이 상태에 따라 달라질 수 있으니 2~3주마다 몸무게와 체형을 보고 조절하고, 지병이 있으면 병원 처방을 따라 주세요.', style: T.tiny),
+        Container(
+          padding: const EdgeInsets.fromLTRB(14, 13, 14, 13),
+          decoration: BoxDecoration(color: const Color(0xFFFFF1D6), borderRadius: BorderRadius.circular(16)),
+          child: const Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Icon(Icons.info_outline_rounded, size: 19, color: kGold),
+            SizedBox(width: 9),
+            Expanded(child: Text('일반적인 수의 영양 기준으로 계산한 참고값이에요.\n아이 상태에 따라 달라질 수 있으니 2~3주마다 몸무게와 체형을 보고 조절하고, 지병이 있으면 병원 처방을 따라 주세요.', style: TextStyle(fontSize: 12, color: kSub, height: 1.45))),
+          ]),
+        ),
       ]),
     );
   }
@@ -207,27 +231,37 @@ class _PetCalcPageState extends State<PetCalcPage> {
     return '$days일 동안 ${d > 0 ? '+' : '-'}${_f(d.abs())}kg (${pct.toStringAsFixed(1)}%)${pct >= 10 ? ' · 변화가 커요, 병원과 상의해 보세요' : ''}';
   }
 
-  Widget _big(String label, String value, String sub) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(label, style: T.small),
-        const SizedBox(height: 2),
-        Text(value, style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w800, color: kPoint, letterSpacing: -0.8)),
-        Text(sub, style: T.tiny),
+  Widget _big(String img, String label, String value, String sub) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
+          Image.asset(img, width: 38, height: 38, filterQuality: FilterQuality.medium),
+          const SizedBox(width: 9),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(label, style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: kInk)),
+              FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text(value, maxLines: 1, style: const TextStyle(fontSize: 27, fontWeight: FontWeight.w800, color: kPoint, letterSpacing: -0.9, height: 1.15))),
+            ]),
+          ),
+        ]),
+        const SizedBox(height: 7),
+        Text(sub, style: const TextStyle(fontSize: 11.5, color: kSub, height: 1.35)),
       ]);
 
-  Widget _row(String label, TextEditingController c, String unit, ValueChanged<String> on) => Row(children: [
-        SizedBox(width: 104, child: Text(label, style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600))),
+  Widget _row(Widget icon, String label, TextEditingController c, String unit, ValueChanged<String> on) => Row(children: [
+        SizedBox(width: 26, child: Center(child: icon)),
+        const SizedBox(width: 7),
+        SizedBox(width: 100, child: Text(label, style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, letterSpacing: -0.3))),
         Expanded(
           child: Container(
-            height: 40,
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            decoration: BoxDecoration(border: Border.all(color: kLine), borderRadius: BorderRadius.circular(10)),
+            height: 44,
+            padding: const EdgeInsets.symmetric(horizontal: 14),
+            decoration: BoxDecoration(color: Colors.white, border: Border.all(color: kLine), borderRadius: BorderRadius.circular(13)),
             child: Row(children: [
               Expanded(
                 child: TextField(
                   controller: c,
                   onChanged: on,
                   keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                  style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+                  style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800),
                   decoration: const InputDecoration(isDense: true, border: InputBorder.none),
                 ),
               ),

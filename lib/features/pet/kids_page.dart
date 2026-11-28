@@ -7,6 +7,7 @@ import '../../core/icons.dart';
 import '../../core/notify.dart';
 import '../../core/theme.dart';
 import '../../core/ui.dart';
+import 'deco.dart';
 import 'kids.dart';
 
 class PetKidsPage extends StatefulWidget {
@@ -63,20 +64,38 @@ class _Empty extends StatelessWidget {
   final VoidCallback onAdd;
   const _Empty({required this.onAdd});
   @override
-  Widget build(BuildContext context) => Center(
-        child: Padding(
-          padding: const EdgeInsets.all(28),
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
-            const LineIcon('pet', size: 64),
-            const SizedBox(height: 16),
-            const MixTitle('우리 아이를', '등록해 주세요', size: 18),
-            const SizedBox(height: 8),
-            const Text('심장사상충·구충·접종 날짜를 기억해 두었다가\n때가 되면 알려 드려요', style: T.small, textAlign: TextAlign.center),
-            const SizedBox(height: 20),
-            SizedBox(width: 220, child: Btn('아이 등록하기', icon: 'pet', primary: true, onTap: onAdd)),
-          ]),
-        ),
-      );
+  Widget build(BuildContext context) => LayoutBuilder(builder: (ctx, box) {
+        final w = box.maxWidth;
+        final art = (w * 0.74).clamp(220.0, 360.0);
+        return Stack(children: [
+          // 아래 언덕 · 옅은 발바닥 무늬
+          Positioned(left: 0, right: 0, bottom: 0, height: (box.maxHeight * 0.2).clamp(90.0, 180.0), child: CustomPaint(painter: HillsPainter())),
+          const Positioned(left: 34, top: 26, child: PawMark(size: 46, turn: -0.4)),
+          Positioned(right: 28, top: box.maxHeight * 0.18, child: const PawMark(size: 34, turn: 0.4)),
+          Positioned(right: 34, bottom: box.maxHeight * 0.17, child: const PawMark(size: 30, turn: 0.3)),
+          Positioned(right: 86, bottom: box.maxHeight * 0.13, child: const PawMark(size: 24, turn: -0.2)),
+          Positioned.fill(
+            child: SingleChildScrollView(
+              padding: EdgeInsets.fromLTRB(28, (box.maxHeight * 0.1).clamp(24.0, 110.0), 28, 40),
+              child: Column(children: [
+                Image.asset('assets/art/pet_kids_hello.png', width: art, filterQuality: FilterQuality.medium),
+                const SizedBox(height: 22),
+                const FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Row(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.end, children: [
+                    Hilite('우리 아이', size: 25),
+                    Text('를 등록해 주세요', style: TextStyle(fontSize: 25, fontWeight: FontWeight.w400, letterSpacing: -0.9, height: 1.25)),
+                  ]),
+                ),
+                const SizedBox(height: 12),
+                const Text('심장사상충·구충·접종 날짜를 기억해 두었다가\n때가 되면 알려 드려요', style: TextStyle(fontSize: 13.5, color: kSub, height: 1.5), textAlign: TextAlign.center),
+                const SizedBox(height: 26),
+                ConstrainedBox(constraints: const BoxConstraints(maxWidth: 320), child: RoundBtn('아이 등록하기', icon: Icons.pets, onTap: onAdd)),
+              ]),
+            ),
+          ),
+        ]);
+      });
 }
 
 String ddayText(int n) => n == 0 ? '오늘' : (n > 0 ? 'D-$n' : '${-n}일 지남');
@@ -153,6 +172,13 @@ class _KidCard extends StatelessWidget {
   }
 }
 
+/// 화면 확인용: 아이 등록 양식 바로 열기
+class PetKidFormPage extends StatelessWidget {
+  const PetKidFormPage({super.key});
+  @override
+  Widget build(BuildContext context) => const _KidForm();
+}
+
 // ---------------- 등록·고치기 ----------------
 class _KidForm extends StatefulWidget {
   final Kid? kid;
@@ -220,71 +246,151 @@ class _KidFormState extends State<_KidForm> {
             child: const Text('지우기', style: TextStyle(color: kSub)),
           ),
       ],
-      body: ListView(padding: const EdgeInsets.fromLTRB(kPad, 18, kPad, 30), children: [
-        Field('이름', name, hint: '예: 콩이', need: true, max: 20),
-        const Text('종류', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
-        const SizedBox(height: 6),
-        Row(children: [
-          for (final k in ['강아지', '고양이', '그 밖']) ...[ChoiceChipBox(k, on: kind == k, onTap: () => setState(() => kind = k)), const SizedBox(width: 6)],
-        ]),
-        const SizedBox(height: 14),
-        Field('품종', breed, hint: '예: 말티즈 (몰라도 괜찮아요)', max: 30),
-        Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              const Text('생일', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
-              const SizedBox(height: 6),
-              InkWell(
-                onTap: () async {
-                  final d = await _pick(birth);
-                  if (d != null) setState(() => birth = d);
-                },
-                child: InputDecorator(decoration: inputDeco(''), child: Text(birth == null ? '고르기' : _d(birth!), style: TextStyle(fontSize: 14.5, color: birth == null ? kMute : kInk))),
+      white: false,
+      body: ListView(padding: const EdgeInsets.only(bottom: 30), children: [
+        // 그림 배너 (대표님 시안 11-28)
+        AspectRatio(
+          aspectRatio: 821 / 188,
+          child: Stack(fit: StackFit.expand, children: [
+            Image.asset('assets/art/pet_form_banner.png', fit: BoxFit.cover, alignment: Alignment.centerRight, filterQuality: FilterQuality.medium),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: Padding(
+                padding: const EdgeInsets.only(left: kPad + 18),
+                child: FractionallySizedBox(
+                  widthFactor: 0.5,
+                  alignment: Alignment.centerLeft,
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: BannerText(top: widget.kid == null ? '우리 아이 정보를' : '${widget.kid!.name} 정보를', hot: widget.kid == null ? '등록해' : '고쳐', rest: ' 주세요'),
+                  ),
+                ),
+              ),
+            ),
+          ]),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(kPad, 14, kPad, 0),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            const IconLabel(Icons.person_outline_rounded, '이름', need: true),
+            Field('', name, hint: '예: 콩이', max: 20),
+            const IconLabel(Icons.pets_outlined, '종류'),
+            Row(children: [
+              Expanded(child: FaceChip('강아지', img: 'assets/icons/pet.png', on: kind == '강아지', wide: true, onTap: () => setState(() => kind = '강아지'))),
+              const SizedBox(width: 8),
+              Expanded(child: FaceChip('고양이', img: 'assets/art/pet_face_cat.png', on: kind == '고양이', wide: true, onTap: () => setState(() => kind = '고양이'))),
+              const SizedBox(width: 8),
+              Expanded(child: FaceChip('그 밖', icon: Icons.pets, on: kind == '그 밖', wide: true, onTap: () => setState(() => kind = '그 밖'))),
+            ]),
+            const SizedBox(height: 16),
+            const IconLabel(Icons.workspace_premium_outlined, '품종'),
+            Field('', breed, hint: '예: 말티즈 (몰라도 괜찮아요)', max: 30),
+            Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  const IconLabel(Icons.calendar_month_outlined, '생일'),
+                  InkWell(
+                    onTap: () async {
+                      final d = await _pick(birth);
+                      if (d != null) setState(() => birth = d);
+                    },
+                    child: InputDecorator(
+                      decoration: inputDeco(''),
+                      child: Row(children: [
+                        Expanded(child: Text(birth == null ? '고르기' : _d(birth!), style: TextStyle(fontSize: 14.5, color: birth == null ? kMute : kInk))),
+                        const Icon(Icons.expand_more_rounded, size: 19, color: kMute),
+                      ]),
+                    ),
+                  ),
+                ]),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  const IconLabel(Icons.monitor_weight_outlined, '몸무게 (kg)'),
+                  Field('', weight, hint: '예: 4.2', type: const TextInputType.numberWithOptions(decimal: true), max: 6),
+                ]),
               ),
             ]),
-          ),
-          const SizedBox(width: 10),
-          Expanded(child: Padding(padding: const EdgeInsets.only(top: 0), child: Field('몸무게(kg)', weight, hint: '예: 4.2', type: const TextInputType.numberWithOptions(decimal: true), max: 6))),
-        ]),
-        const SizedBox(height: 14),
-        Field('다니는 병원', hosp, hint: '예: 송도 ○○동물병원', max: 30),
-        Field('병원 전화', hospTel, hint: '032-000-0000', type: TextInputType.phone, max: 20),
-        const SizedBox(height: 6),
-        const MixTitle('챙길 것', '마지막으로 한 날을 골라 주세요', size: 14.5),
-        const SizedBox(height: 4),
-        const Text('주기는 일반적인 기준이에요. 병원에서 다르게 말하면 바꿔 주세요.', style: T.tiny),
-        const SizedBox(height: 6),
-        for (final ck in list) _careRow(ck),
-        const SizedBox(height: 22),
-        Btn('저장', primary: true, onTap: _save),
+            const IconLabel(Icons.local_hospital_outlined, '다니는 병원'),
+            Field('', hosp, hint: '예: 송도 ○○동물병원', max: 30),
+            const IconLabel(Icons.call_outlined, '병원 전화'),
+            Field('', hospTel, hint: '032-000-0000', type: TextInputType.phone, max: 20),
+          ]),
+        ),
+        // 챙길 것: 옅은 노랑 판 위에 흰 목록
+        Container(
+          margin: const EdgeInsets.fromLTRB(12, 4, 12, 0),
+          padding: const EdgeInsets.fromLTRB(10, 16, 10, 10),
+          decoration: BoxDecoration(color: const Color(0xFFFFF1D6), borderRadius: BorderRadius.circular(20)),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            const Padding(
+              padding: EdgeInsets.symmetric(horizontal: 8),
+              child: Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
+                Icon(Icons.assignment_outlined, size: 24, color: kGold),
+                SizedBox(width: 7),
+                Text('챙길 것', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, letterSpacing: -0.5)),
+                SizedBox(width: 8),
+                Flexible(child: Text('마지막으로 한 날을 골라 주세요', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12.5, color: kInk, letterSpacing: -0.3))),
+              ]),
+            ),
+            const Padding(
+              padding: EdgeInsets.fromLTRB(8, 5, 8, 12),
+              child: Text('주기는 일반적인 기준이에요. 병원에서 다르게 말하면 바꿔 주세요.', style: T.tiny),
+            ),
+            Container(
+              decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16), boxShadow: kShadow),
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+              child: Column(children: [for (var i = 0; i < list.length; i++) _careRow(list[i], last: i == list.length - 1)]),
+            ),
+          ]),
+        ),
+        Padding(padding: const EdgeInsets.fromLTRB(kPad, 22, kPad, 0), child: RoundBtn('저장', onTap: _save)),
       ]),
     );
   }
 
-  Widget _careRow(CareKind ck) {
+  static const _careIcons = <String, IconData>{
+    'heart': Icons.vaccines_outlined,
+    'flea': Icons.bug_report_outlined,
+    'worm': Icons.medication_outlined,
+    'vacc': Icons.health_and_safety_outlined,
+    'rabies': Icons.shield_outlined,
+    'check': Icons.monitor_heart_outlined,
+    'scale': Icons.auto_awesome_outlined,
+    'groom': Icons.content_cut_rounded,
+  };
+
+  Widget _careRow(CareKind ck, {bool last = false}) {
     final c = cares[ck.id];
+    Future<void> toggle(bool? v) async {
+      if (v != true) {
+        setState(() => cares.remove(ck.id));
+        return;
+      }
+      final d = await _pick(DateTime.now());
+      if (d != null) setState(() => cares[ck.id] = Care(ck.id, d, ck.days));
+    }
+
     return Container(
-      padding: const EdgeInsets.symmetric(vertical: 8),
-      decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: kLine))),
+      padding: const EdgeInsets.symmetric(vertical: 7),
+      decoration: BoxDecoration(border: last ? null : const Border(bottom: BorderSide(color: kLine))),
       child: Row(children: [
-        Checkbox(
-          value: c != null,
-          visualDensity: VisualDensity.compact,
-          onChanged: (v) async {
-            if (v != true) {
-              setState(() => cares.remove(ck.id));
-              return;
-            }
-            final d = await _pick(DateTime.now());
-            if (d != null) setState(() => cares[ck.id] = Care(ck.id, d, ck.days));
-          },
-        ),
+        Checkbox(value: c != null, visualDensity: VisualDensity.compact, activeColor: kPoint, side: const BorderSide(color: Color(0xFFC9B9A0), width: 1), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)), onChanged: toggle),
+        Icon(_careIcons[ck.id] ?? Icons.pets_outlined, size: 26, color: kGold),
+        const SizedBox(width: 10),
         Expanded(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(ck.name, style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600)),
-            Text(c == null ? ck.desc : '마지막 ${_d(c.last)}', style: T.tiny),
-          ]),
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: () => toggle(c == null),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(ck.name, style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700, letterSpacing: -0.3)),
+              Text(c == null ? ck.desc : '마지막 ${_d(c.last)}', style: T.small),
+            ]),
+          ),
         ),
+        if (c == null) const Padding(padding: EdgeInsets.only(right: 6), child: Icon(Icons.chevron_right_rounded, size: 20, color: kMute)),
         if (c != null)
           DropdownButton<int>(
             value: [30, 60, 90, 180, 365].contains(c.days) ? c.days : null,

@@ -21,7 +21,11 @@ import '../../core/fb.dart';
 import '../../core/me.dart';
 import '../../core/theme.dart';
 import '../../core/ui.dart';
+import 'calc.dart';
 import 'kids.dart';
+import 'kids_page.dart';
+import 'places.dart';
+import 'trip.dart';
 import 'talk.dart' show Emo, talkName, dongOf;
 
 const _heart = Color(0xFFFF6B57); // 하트: 코랄
@@ -291,10 +295,23 @@ class _ContestCardState extends State<ContestCard> {
     contestTick.addListener(_load);
     authTick.addListener(_load);
     _load();
-    if (contestDemo && !_demoOpened) {
+    // 화면 확인용: 주소 뒤 ?demo=<이름> 으로 안쪽 화면을 바로 엶
+    final demo = kIsWeb ? (Uri.base.queryParameters['demo'] ?? '') : '';
+    if (demo.isNotEmpty && !_demoOpened) {
       _demoOpened = true;
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) _open();
+        if (!mounted) return;
+        final c = widget.complex;
+        final Widget? page = switch (demo) {
+          'contest' => ContestPage(complex: c),
+          'kids' => const PetKidsPage(),
+          'kidform' => const PetKidFormPage(),
+          'calc' => const PetCalcPage(),
+          'trip' => PetTripPage(complex: c),
+          'night' => PetEmergencyPage(complex: c),
+          _ => null,
+        };
+        if (page != null) _push(context, page);
       });
     }
   }

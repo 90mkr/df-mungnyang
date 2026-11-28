@@ -11,6 +11,7 @@ import '../../core/nav.dart';
 import '../../core/theme.dart';
 import '../../core/ui.dart';
 import 'data.dart';
+import 'deco.dart';
 import 'places.dart';
 
 class PetTripPage extends StatefulWidget {
@@ -54,35 +55,62 @@ class _PetTripPageState extends State<PetTripPage> {
     return DetailPage(
       title: '같이 갈 수 있는 곳',
       icon: 'event',
+      white: false,
       actions: [
         if (!loading && all.isNotEmpty)
-          TextButton(onPressed: () => setState(() => map = !map), child: Text(map ? '목록 보기' : '지도 보기', style: const TextStyle(fontWeight: FontWeight.w700))),
+          TextButton.icon(
+            onPressed: () => setState(() => map = !map),
+            icon: Icon(map ? Icons.view_agenda_outlined : Icons.location_on_outlined, size: 18, color: kGold),
+            label: Text(map ? '목록 보기' : '지도 보기', style: const TextStyle(fontWeight: FontWeight.w700, color: kPoint)),
+          ),
       ],
       body: Column(children: [
-        Container(
-          color: Colors.white,
-          padding: const EdgeInsets.fromLTRB(kPad, 10, kPad, 8),
+        // 그림 배너 (대표님 시안 11-28) — 지도일 땐 자리를 아끼려고 숨김
+        if (!map)
+          AspectRatio(
+            aspectRatio: 821 / 184,
+            child: Stack(fit: StackFit.expand, children: [
+              Image.asset('assets/art/pet_trip_banner.png', fit: BoxFit.cover, alignment: Alignment.centerRight, filterQuality: FilterQuality.medium),
+              Align(
+                alignment: const Alignment(-1, -0.25),
+                child: Padding(
+                  padding: const EdgeInsets.only(left: kPad + 12),
+                  child: FractionallySizedBox(
+                    widthFactor: 0.52,
+                    alignment: Alignment.centerLeft,
+                    child: const FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: BannerText(top: '댕냥이와 함께', hot: '가볼 만한 곳', rest: '을 찾아요', size: 20)),
+                  ),
+                ),
+              ),
+            ]),
+          ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(kPad, 12, 0, 10),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            _Seg(far: far, onChange: (v) {
-              far = v;
-              _load();
-            }),
-            const SizedBox(height: 8),
+            Padding(
+              padding: const EdgeInsets.only(right: kPad),
+              child: _Seg(far: far, onChange: (v) {
+                far = v;
+                _load();
+              }),
+            ),
+            const SizedBox(height: 10),
             SingleChildScrollView(
               scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.only(right: kPad),
               child: Row(children: [
                 for (final k in kTripKinds) ...[
-                  ChoiceChipBox(
+                  FaceChip(
                       k.$1 == TripKind.all ? k.$2 : '${k.$2} ${all.where((x) => x.$1.kind == k.$1).length}',
+                      icon: _kindIcon(k.$1),
                       on: kind == k.$1,
                       onTap: () => setState(() => kind = k.$1)),
-                  const SizedBox(width: 6),
+                  const SizedBox(width: 8),
                 ],
               ]),
             ),
           ]),
         ),
-        Container(height: 1, color: kLine),
         Expanded(
           child: loading
               ? const PetLoading('반려동물과 갈 수 있는 곳을 모으고 있어요')
@@ -105,7 +133,7 @@ class _PetTripPageState extends State<PetTripPage> {
                           ],
                         )
                       : ListView.builder(
-                          padding: const EdgeInsets.fromLTRB(kPad, 6, kPad, 30),
+                          padding: const EdgeInsets.fromLTRB(kPad - 4, 2, kPad - 4, 30),
                           itemCount: l.length.clamp(0, 120) + 1,
                           itemBuilder: (ctx, i) => i == l.length.clamp(0, 120)
                               ? const Padding(padding: EdgeInsets.only(top: 14), child: Text('한국관광공사 반려동물 동반여행 자료예요. 동반 조건은 바뀔 수 있으니 가기 전에 확인해 주세요.', style: T.tiny))
@@ -117,32 +145,45 @@ class _PetTripPageState extends State<PetTripPage> {
   }
 }
 
-// 「우리 동네 · 주말 나들이」 두 칸 (붙은 네모 탭)
+IconData _kindIcon(TripKind k) => switch (k) {
+      TripKind.all => Icons.pets,
+      TripKind.spot => Icons.park_outlined,
+      TripKind.stay => Icons.hotel_outlined,
+      TripKind.food => Icons.restaurant_outlined,
+      TripKind.shop => Icons.shopping_bag_outlined,
+    };
+
+IconData _typeIcon(Trip t) => switch (t.kind) {
+      TripKind.stay => Icons.hotel_outlined,
+      TripKind.food => Icons.restaurant_outlined,
+      TripKind.shop => Icons.shopping_bag_outlined,
+      _ => Icons.park_outlined,
+    };
+
+// 「우리 동네 · 주말 나들이」 두 칸 (둥근 큰 단추 둘 — 고른 쪽이 브라운)
 class _Seg extends StatelessWidget {
   final bool far;
   final ValueChanged<bool> onChange;
   const _Seg({required this.far, required this.onChange});
   @override
   Widget build(BuildContext context) {
-    Widget one(String t, String s, bool on, bool v) => Expanded(
+    Widget one(IconData ic, String t, String s, bool on, bool v) => Expanded(
           child: GestureDetector(
             onTap: () => onChange(v),
             child: Container(
-              height: 40,
+              height: 46,
               alignment: Alignment.center,
-              decoration: BoxDecoration(color: on ? kInk : Colors.white),
-              child: Text.rich(TextSpan(children: [
-                TextSpan(text: t, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: on ? Colors.white : kInk)),
-                TextSpan(text: '  $s', style: TextStyle(fontSize: 11, color: on ? Colors.white70 : kSub)),
-              ])),
+              decoration: BoxDecoration(color: on ? kPoint : Colors.white, borderRadius: BorderRadius.circular(23), boxShadow: kShadow),
+              child: Row(mainAxisSize: MainAxisSize.min, children: [
+                Icon(ic, size: 18, color: on ? Colors.white : kGold),
+                const SizedBox(width: 6),
+                Text(t, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: on ? Colors.white : kInk, letterSpacing: -0.3)),
+                Text('  $s', style: TextStyle(fontSize: 11.5, color: on ? Colors.white70 : kSub)),
+              ]),
             ),
           ),
         );
-    return Container(
-      decoration: BoxDecoration(border: Border.all(color: kLine), borderRadius: BorderRadius.circular(10)),
-      clipBehavior: Clip.antiAlias,
-      child: Row(children: [one('우리 동네', '10km', !far, false), Container(width: 1, height: 40, color: kLine), one('주말 나들이', '60km', far, true)]),
-    );
+    return Row(children: [one(Icons.location_on_rounded, '우리 동네', '10km', !far, false), const SizedBox(width: 8), one(Icons.landscape_outlined, '주말 나들이', '60km', far, true)]);
   }
 }
 
@@ -158,24 +199,45 @@ class _TripRow extends StatelessWidget {
   final double m;
   const _TripRow({required this.t, required this.m});
   @override
-  Widget build(BuildContext context) => InkWell(
-        onTap: () => showTrip(context, t, m),
-        child: Container(
-          padding: const EdgeInsets.symmetric(vertical: 10),
-          decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: kLine))),
-          child: Row(children: [
-            ClipRRect(borderRadius: BorderRadius.circular(10), child: _thumb(t.img, 76, 58)),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(t.kindName, style: const TextStyle(fontSize: 11, color: kSub, fontWeight: FontWeight.w600)),
-                const SizedBox(height: 1),
-                Text(t.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: T.title),
-                const SizedBox(height: 2),
-                Text('${distText(m)} · ${t.addr}', maxLines: 1, overflow: TextOverflow.ellipsis, style: T.small),
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.only(top: 10),
+        child: Material(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(20),
+          child: InkWell(
+            borderRadius: BorderRadius.circular(20),
+            onTap: () => showTrip(context, t, m),
+            child: Ink(
+              decoration: BoxDecoration(borderRadius: BorderRadius.circular(20), boxShadow: kShadow, color: Colors.white),
+              padding: const EdgeInsets.all(9),
+              child: Row(children: [
+                ClipRRect(borderRadius: BorderRadius.circular(13), child: _thumb(t.img, 96, 80)),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Container(
+                      padding: const EdgeInsets.fromLTRB(8, 3, 11, 3),
+                      decoration: BoxDecoration(color: const Color(0xFFFFEDC2), borderRadius: BorderRadius.circular(12)),
+                      child: Row(mainAxisSize: MainAxisSize.min, children: [
+                        Icon(_typeIcon(t), size: 13, color: const Color(0xFF8A5A12)),
+                        const SizedBox(width: 4),
+                        Text(t.kindName, style: const TextStyle(fontSize: 11, color: Color(0xFF6B4A1E), fontWeight: FontWeight.w700)),
+                      ]),
+                    ),
+                    const SizedBox(height: 5),
+                    Text(t.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 16.5, fontWeight: FontWeight.w800, letterSpacing: -0.5, height: 1.2)),
+                    const SizedBox(height: 4),
+                    Row(children: [
+                      const Icon(Icons.location_on_outlined, size: 14, color: kGold),
+                      const SizedBox(width: 3),
+                      Expanded(child: Text('${distText(m)} · ${t.addr}', maxLines: 1, overflow: TextOverflow.ellipsis, style: T.small)),
+                    ]),
+                  ]),
+                ),
+                const SizedBox(width: 4),
               ]),
             ),
-          ]),
+          ),
         ),
       );
 }
