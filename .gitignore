@@ -1,0 +1,12 @@
+.dart_tool/
+build/
+android/
+ios/
+.flutter-plugins*
+pubspec.lock
+web/index.html
+web/manifest.json
+web/icons/
+web/favicon.png
+*.apk
+__pycache__/
