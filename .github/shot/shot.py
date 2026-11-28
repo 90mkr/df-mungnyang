@@ -83,7 +83,7 @@ with sync_playwright() as p:
         except Exception as e:
             log.append(f"[{tag}] 오류: {e}")
     for tag, W, H in (("phone", 390, 844), ("tablet", 1180, 820)):
-        for i, name in enumerate(["kids", "kidform", "calc", "trip", "night"]):
+        for i, name in enumerate(["walk"]):
             try:
                 page(b, tag, W, H, name, 30 + i * 2)
             except Exception as e:

@@ -26,6 +26,7 @@ import 'kids.dart';
 import 'kids_page.dart';
 import 'places.dart';
 import 'trip.dart';
+import 'walk.dart';
 import 'talk.dart' show Emo, talkName, dongOf;
 
 const _heart = Color(0xFFFF6B57); // 하트: 코랄
@@ -309,6 +310,7 @@ class _ContestCardState extends State<ContestCard> {
           'calc' => const PetCalcPage(),
           'trip' => PetTripPage(complex: c),
           'night' => PetEmergencyPage(complex: c),
+          'walk' => PetWalkPage(complex: c),
           _ => null,
         };
         if (page != null) _push(context, page);

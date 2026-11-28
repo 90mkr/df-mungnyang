@@ -14,6 +14,7 @@ import '../../core/dg.dart';
 import '../../core/icons.dart';
 import '../../core/theme.dart';
 import '../../core/ui.dart';
+import 'deco.dart';
 import 'kids.dart';
 
 // ---------------- 아이 기준 ----------------
@@ -502,34 +503,65 @@ class _PetWalkPageState extends State<PetWalkPage> {
       white: false,
       body: RefreshIndicator(
         onRefresh: () => _load(force: true),
-        child: ListView(padding: const EdgeInsets.fromLTRB(kPad, 16, kPad, 30), children: [
-          if (onlyCats) ...[
-            _Note('고양이는 집 안 사냥 놀이가 산책을 대신해요. 아래 지수는 강아지 기준이에요.'),
-            const SizedBox(height: 12),
-          ],
-          if (loading && d == null)
-            const _Skeleton()
-          else if (day == null)
-            _Note(failed ? '날씨 자료를 받지 못했어요. 아래로 당겨 다시 받아 주세요.' : '자료가 없어요.')
-          else ...[
-            _Hero(day: day, data: d!, prof: prof, onPick: prof.who.isEmpty ? _pick : null),
-            const SizedBox(height: 14),
-            _Hours(title: ('오늘', '시간별'), list: day.today, best: day.best, empty: '오늘 낮 산책 시간이 지났어요. 내일을 봐 주세요.'),
-            const SizedBox(height: 14),
-            _Tips(tips: day.tips),
-            const SizedBox(height: 14),
-            _Hours(title: ('내일', '미리 보기'), list: day.tomorrow, best: day.bestTomorrow, empty: '내일 예보가 아직 없어요.', compact: true),
-            const SizedBox(height: 16),
-            Text(
-                '기상청 단기예보 · 에어코리아${d.station.isEmpty ? '' : ' ${d.station} 측정소'} · ${_2(d.at.hour)}:${_2(d.at.minute)} 받음\n'
-                '일반적인 수의학 권고를 바탕으로 한 참고 지수예요. 아이 건강 상태에 따라 다를 수 있어요.',
-                style: T.tiny),
-          ],
+        child: ListView(padding: const EdgeInsets.only(bottom: 30), children: [
+          // 그림 배너 (대표님 시안 11-28) — 아래 카드가 살짝 올라타게
+          AspectRatio(aspectRatio: 821 / 174, child: Image.asset('assets/art/pet_walk_banner.png', fit: BoxFit.cover, alignment: Alignment.bottomCenter, filterQuality: FilterQuality.medium)),
+          Transform.translate(
+            offset: const Offset(0, -10),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: kPad - 6),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                if (onlyCats) ...[
+                  _Note('고양이는 집 안 사냥 놀이가 산책을 대신해요. 아래 지수는 강아지 기준이에요.'),
+                  const SizedBox(height: 12),
+                ],
+                if (loading && d == null)
+                  const _Skeleton()
+                else if (day == null)
+                  _Note(failed ? '날씨 자료를 받지 못했어요. 아래로 당겨 다시 받아 주세요.' : '자료가 없어요.')
+                else ...[
+                  _Hero(day: day, data: d!, prof: prof, onPick: prof.who.isEmpty ? _pick : null),
+                  const SizedBox(height: 12),
+                  _Hours(icon: Icons.schedule_rounded, title: '오늘 시간대', list: day.today, best: day.best, empty: '오늘 낮 산책 시간이 지났어요.\n내일을 봐 주세요.'),
+                  const SizedBox(height: 12),
+                  _Tips(tips: day.tips, cold: (day.now?.feels ?? day.now?.temp ?? 20) <= 8),
+                  const SizedBox(height: 12),
+                  _Hours(icon: Icons.calendar_month_outlined, title: '내일 미리 보기', list: day.tomorrow, best: day.bestTomorrow, empty: '내일 예보가 아직 없어요.', compact: true),
+                  const SizedBox(height: 12),
+                  Container(
+                    padding: const EdgeInsets.fromLTRB(13, 11, 13, 11),
+                    decoration: BoxDecoration(color: const Color(0xFFFFF4DC), borderRadius: BorderRadius.circular(16)),
+                    child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      const Padding(padding: EdgeInsets.only(top: 1), child: Icon(Icons.info_outline_rounded, size: 18, color: kGold)),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                            '기상청 단기예보 · 에어코리아${d.station.isEmpty ? '' : ' ${d.station} 측정소'} · ${_2(d.at.hour)}:${_2(d.at.minute)} 받음\n'
+                            '일반적인 수의학 권고를 바탕으로 한 참고 지수예요. 아이 건강 상태에 따라 다를 수 있어요.',
+                            style: const TextStyle(fontSize: 11, color: kSub, height: 1.45)),
+                      ),
+                    ]),
+                  ),
+                ],
+              ]),
+            ),
+          ),
         ]),
       ),
     );
   }
 }
+
+BoxDecoration _card() => BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(22), boxShadow: kShadow);
+
+Widget _chip(IconData? icon, String text) => Container(
+      padding: EdgeInsets.fromLTRB(icon == null ? 11 : 8, 5, 11, 5),
+      decoration: BoxDecoration(color: const Color(0xFFFFF7E6), borderRadius: BorderRadius.circular(14), border: Border.all(color: kLine)),
+      child: Row(mainAxisSize: MainAxisSize.min, children: [
+        if (icon != null) ...[Icon(icon, size: 14, color: kGold), const SizedBox(width: 3)],
+        Text(text, style: const TextStyle(fontSize: 12, color: kInk, letterSpacing: -0.2)),
+      ]),
+    );
 
 class _Note extends StatelessWidget {
   final String text;
@@ -568,148 +600,186 @@ class _Hero extends StatelessWidget {
     final lv = j?.level ?? 0;
     final best = day.best;
     final f = h?.feels, t = h?.temp;
-    final line = [
-      if (t != null) '지금 ${t.round()}℃',
-      if (f != null && t != null && (f - t).abs() >= 1) '체감 ${f.round()}℃',
-      if (data.dustText.isNotEmpty) data.dustText,
-    ].join(' · ');
     return Container(
-      decoration: cardBox(),
-      padding: const EdgeInsets.fromLTRB(18, 16, 16, 16),
+      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(24), boxShadow: [BoxShadow(color: const Color(0xFF6B4A1E).withValues(alpha: 0.09), blurRadius: 20)]),
+      padding: const EdgeInsets.fromLTRB(16, 15, 14, 14),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
-          Expanded(child: Text(prof.who.isEmpty ? '${prof.label} 기준' : '${prof.who} 기준 · ${prof.label}', style: T.small)),
+          const Icon(Icons.pets, size: 17, color: kGold),
+          const SizedBox(width: 6),
+          const Text('산책 지수', style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, letterSpacing: -0.3)),
+          const SizedBox(width: 8),
+          Expanded(child: Text(prof.who.isEmpty ? '${prof.label} 기준' : '${prof.who} 기준', maxLines: 1, overflow: TextOverflow.ellipsis, style: T.tiny)),
           if (onPick != null)
-            InkWell(
+            GestureDetector(
               onTap: onPick,
-              borderRadius: BorderRadius.circular(8),
-              child: const Padding(padding: EdgeInsets.symmetric(horizontal: 6, vertical: 2), child: Text('기준 바꾸기', style: TextStyle(fontSize: 11.5, color: kPoint, fontWeight: FontWeight.w600))),
+              behavior: HitTestBehavior.opaque,
+              child: const Padding(
+                padding: EdgeInsets.symmetric(horizontal: 2, vertical: 3),
+                child: Row(mainAxisSize: MainAxisSize.min, children: [
+                  Text('기준 바꾸기', style: TextStyle(fontSize: 12, color: Color(0xFF8A4A1E), fontWeight: FontWeight.w600)),
+                  Icon(Icons.chevron_right_rounded, size: 17, color: kGold),
+                ]),
+              ),
             ),
         ]),
-        const SizedBox(height: 10),
+        const SizedBox(height: 8),
         Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text.rich(TextSpan(children: [
-                const TextSpan(text: '지금 산책  ', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w300, color: kInk)),
-                TextSpan(text: kWalkShort[lv], style: TextStyle(fontSize: 30, fontWeight: FontWeight.w800, letterSpacing: -1, color: lv == 0 ? kPoint : kInk)),
-              ])),
-              const SizedBox(height: 2),
-              if (j != null && j.why.isNotEmpty) Text(j.why.take(2).join(' · '), style: const TextStyle(fontSize: 12.5, color: kSub, fontWeight: FontWeight.w600)),
-              const SizedBox(height: 4),
-              if (line.isNotEmpty) Text(line, style: T.small),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: Row(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.end, children: [
+                  const Padding(padding: EdgeInsets.only(bottom: 2), child: Text('지금 산책 ', style: TextStyle(fontSize: 19, fontWeight: FontWeight.w400, letterSpacing: -0.7))),
+                  Hilite(const ['좋음', '보통', '짧게', '쉬기'][lv.clamp(0, 3)], size: 25),
+                  Padding(padding: const EdgeInsets.only(bottom: 2), child: Text(lv <= 1 ? '이에요' : ' 추천해요', style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w400, letterSpacing: -0.7))),
+                ]),
+              ),
+              if (j != null && j.why.isNotEmpty) ...[
+                const SizedBox(height: 9),
+                Container(
+                  padding: const EdgeInsets.fromLTRB(9, 5, 13, 5),
+                  decoration: BoxDecoration(color: const Color(0xFFFFF1D6), borderRadius: BorderRadius.circular(15)),
+                  child: Row(mainAxisSize: MainAxisSize.min, children: [
+                    const Icon(Icons.thermostat_rounded, size: 16, color: Color(0xFFE5703C)),
+                    const SizedBox(width: 3),
+                    Flexible(child: Text(j.why.take(2).join(' · '), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, letterSpacing: -0.3))),
+                  ]),
+                ),
+              ],
             ]),
           ),
-          const SizedBox(width: 8),
-          SizedBox(width: 96, height: 58, child: CustomPaint(painter: _Gauge(lv))),
-        ]),
-        const SizedBox(height: 14),
-        Container(height: 1, color: kLine),
-        const SizedBox(height: 12),
-        Row(children: [
-          const LineIcon('weather', size: 26),
-          const SizedBox(width: 10),
-          Expanded(
-            child: best == null
-                ? Text('오늘 낮 산책 시간은 지났어요', style: T.body)
-                : Text.rich(TextSpan(children: [
-                    const TextSpan(text: '추천 시간  ', style: TextStyle(fontSize: 13, color: kSub)),
-                    TextSpan(text: runText(best), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800, letterSpacing: -0.4)),
-                    TextSpan(text: '  ${kWalkShort[best.$3]}', style: const TextStyle(fontSize: 12.5, color: kSub)),
-                  ])),
+          const SizedBox(width: 6),
+          SizedBox(
+            width: 112,
+            height: 84,
+            child: Stack(alignment: Alignment.bottomCenter, children: [
+              Positioned.fill(bottom: 20, child: CustomPaint(painter: _Gauge(lv))),
+              const Icon(Icons.pets, size: 20, color: Color(0xFFFFCB66)),
+            ]),
           ),
         ]),
+        const SizedBox(height: 10),
+        Wrap(spacing: 6, runSpacing: 6, children: [
+          if (t != null) _chip(Icons.device_thermostat_rounded, '기온 ${t.round()}℃'),
+          if (f != null) _chip(null, '체감 ${f.round()}℃'),
+          if (data.dustText.isNotEmpty) _chip(Icons.air_rounded, data.dustText),
+        ]),
+        const SizedBox(height: 12),
+        Container(
+          padding: const EdgeInsets.fromLTRB(14, 9, 14, 9),
+          decoration: BoxDecoration(color: const Color(0xFFFFF4DC), borderRadius: BorderRadius.circular(16)),
+          child: Row(children: [
+            Image.asset('assets/art/pet_sky.png', width: 34, height: 27, fit: BoxFit.contain, filterQuality: FilterQuality.medium),
+            const SizedBox(width: 10),
+            Expanded(
+              child: best == null
+                  ? const Text('오늘 낮 산책 시간은 지났어요', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500, letterSpacing: -0.3))
+                  : Text.rich(TextSpan(children: [
+                      const TextSpan(text: '추천 시간  ', style: TextStyle(fontSize: 13, color: kSub)),
+                      TextSpan(text: runText(best), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800, letterSpacing: -0.4)),
+                      TextSpan(text: '  ${kWalkShort[best.$3]}', style: const TextStyle(fontSize: 12.5, color: kSub)),
+                    ])),
+            ),
+          ]),
+        ),
       ]),
     );
   }
 }
 
-// 반원 눈금 — 네 칸, 지금 단계만 채움 (좋음은 파랑, 나머지는 진한 회색)
+// 반원 눈금 — 네 칸, 지금 단계만 진한 노랑 + 브라운 바늘
 class _Gauge extends CustomPainter {
   final int level;
   _Gauge(this.level);
   @override
   void paint(Canvas canvas, Size size) {
     final c = Offset(size.width / 2, size.height - 4);
-    final r = math.min(size.width / 2, size.height) - 6;
-    const gap = 0.06;
+    final r = math.min(size.width / 2, size.height) - 9;
+    const gap = 0.05;
     final seg = (math.pi - gap * 3) / 4;
     for (var i = 0; i < 4; i++) {
       final start = math.pi + i * (seg + gap);
       final on = i == level;
       final p = Paint()
         ..style = PaintingStyle.stroke
-        ..strokeWidth = on ? 9 : 7
+        ..strokeWidth = 14
         ..strokeCap = StrokeCap.butt
-        ..color = on ? (level == 0 ? kPoint : kInk) : const Color(0xFFEDE5D6);
+        ..color = on ? const Color(0xFFFFB932) : const Color(0xFFFFEFC9);
       canvas.drawArc(Rect.fromCircle(center: c, radius: r), start, seg, false, p);
     }
-    // 바늘 끝 점
     final a = math.pi + level * (seg + gap) + seg / 2;
-    final tip = c + Offset(math.cos(a), math.sin(a)) * (r - 14);
-    canvas.drawLine(c, tip, Paint()
-      ..color = kInk
-      ..strokeWidth = 1.6
-      ..strokeCap = StrokeCap.round);
-    canvas.drawCircle(c, 3.5, Paint()..color = kInk);
+    final dir = Offset(math.cos(a), math.sin(a));
+    final brown = Paint()
+      ..color = const Color(0xFF7A3F1C)
+      ..strokeWidth = 3
+      ..strokeCap = StrokeCap.round;
+    canvas.drawLine(c, c + dir * (r + 6), brown);
+    canvas.drawCircle(c, 4.5, Paint()..color = const Color(0xFF7A3F1C));
   }
 
   @override
   bool shouldRepaint(_Gauge o) => o.level != level;
 }
 
-// 시간별 막대 — 좋을수록 키가 크고, 추천 시간대만 파랑 (휴대폰에서는 옆으로 밀기)
+// 시간별 막대 — 좋을수록 키가 크고 노랑이 진함, 추천 시간대는 주황 + 발바닥 (휴대폰에서는 옆으로 밀기)
 class _Hours extends StatelessWidget {
-  final (String, String) title;
+  final IconData icon;
+  final String title;
   final List<(WalkHour, WalkJudge)> list;
   final (DateTime, DateTime, int)? best;
   final String empty;
   final bool compact;
-  const _Hours({required this.title, required this.list, required this.best, required this.empty, this.compact = false});
+  const _Hours({required this.icon, required this.title, required this.list, required this.best, required this.empty, this.compact = false});
 
   @override
   Widget build(BuildContext context) {
     final b = best;
     bool inBest(DateTime t) => b != null && !t.isBefore(b.$1) && t.isBefore(b.$2);
-    final barMax = compact ? 34.0 : 52.0;
+    final barMax = compact ? 56.0 : 60.0;
+    const cols = [Color(0xFFFFCB66), Color(0xFFFFDA8F), Color(0xFFF3E3C4), Color(0xFFEDE5D6)];
     return Container(
-      decoration: cardBox(),
-      padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
+      decoration: _card(),
+      padding: const EdgeInsets.fromLTRB(16, 15, 14, 14),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
-          MixTitle(title.$1, title.$2, size: 14.5),
+          Icon(icon, size: 23, color: kGold),
+          const SizedBox(width: 7),
+          Text(title, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800, letterSpacing: -0.5)),
           const Spacer(),
-          if (b != null) Text('추천 ${runText(b)}', style: const TextStyle(fontSize: 11.5, color: kPoint, fontWeight: FontWeight.w700)),
+          if (b != null) Text('추천 ${runText(b)}', style: const TextStyle(fontSize: 12.5, color: Color(0xFF7A3F1C), fontWeight: FontWeight.w700)),
         ]),
-        const SizedBox(height: 10),
+        const SizedBox(height: 8),
         if (list.isEmpty)
-          Text(empty, style: T.small)
+          Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
+            Expanded(child: Text(empty, style: const TextStyle(fontSize: 13.5, height: 1.45, letterSpacing: -0.3))),
+            if (!compact) Image.asset('assets/art/pet_sleep.png', width: 96, filterQuality: FilterQuality.medium),
+          ])
         else
           SingleChildScrollView(
             scrollDirection: Axis.horizontal,
             child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
               for (final (h, j) in list)
                 SizedBox(
-                  width: 40,
+                  width: 42,
                   child: Column(children: [
-                    if (!compact) Text(h.temp == null ? '' : '${h.temp!.round()}°', style: TextStyle(fontSize: 11, color: inBest(h.t) ? kPoint : kSub, fontWeight: FontWeight.w600)),
-                    const SizedBox(height: 4),
+                    if (inBest(h.t)) const Icon(Icons.pets, size: 13, color: Color(0xFFFFB932)) else const SizedBox(height: 13),
+                    if (!compact) Text(h.temp == null ? '' : '${h.temp!.round()}°', style: TextStyle(fontSize: 11, color: inBest(h.t) ? const Color(0xFF7A3F1C) : kSub, fontWeight: FontWeight.w600)),
+                    const SizedBox(height: 3),
                     SizedBox(
                       height: barMax,
                       child: Align(
                         alignment: Alignment.bottomCenter,
                         child: Container(
-                          width: 14,
-                          height: barMax * (4 - j.level) / 4,
-                          decoration: BoxDecoration(
-                            color: inBest(h.t) ? kPoint : (j.level >= 3 ? const Color(0xFFEDE5D6) : const Color(0xFFD9CFBE)),
-                            borderRadius: BorderRadius.circular(3),
-                          ),
+                          width: 18,
+                          height: barMax * (4.4 - j.level) / 4.4,
+                          decoration: BoxDecoration(color: inBest(h.t) ? const Color(0xFFFFA91F) : cols[j.level.clamp(0, 3)], borderRadius: BorderRadius.circular(6)),
                         ),
                       ),
                     ),
-                    const SizedBox(height: 5),
-                    Text('${h.t.hour}시', style: TextStyle(fontSize: 10.5, color: inBest(h.t) ? kPoint : kSub, fontWeight: inBest(h.t) ? FontWeight.w700 : FontWeight.w400)),
+                    const SizedBox(height: 6),
+                    Text('${h.t.hour}시', style: TextStyle(fontSize: 11.5, color: inBest(h.t) ? kInk : kSub, fontWeight: inBest(h.t) ? FontWeight.w800 : FontWeight.w400)),
                     if (!compact) ...[
                       const SizedBox(height: 1),
                       Text(kWalkShort[j.level], style: const TextStyle(fontSize: 10, color: kMute)),
@@ -725,23 +795,27 @@ class _Hours extends StatelessWidget {
 
 class _Tips extends StatelessWidget {
   final List<(String, String)> tips;
-  const _Tips({required this.tips});
+  final bool cold;
+  const _Tips({required this.tips, this.cold = false});
   @override
   Widget build(BuildContext context) => Container(
-        decoration: cardBox(),
-        padding: const EdgeInsets.fromLTRB(16, 14, 16, 6),
+        decoration: _card(),
+        padding: const EdgeInsets.fromLTRB(16, 15, 12, 14),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          const MixTitle('오늘의', '산책 팁', size: 14.5),
-          const SizedBox(height: 6),
-          for (final (ic, t) in tips)
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 7),
-              child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                LineIcon(ic, size: 22),
-                const SizedBox(width: 10),
-                Expanded(child: Text(t, style: const TextStyle(fontSize: 13, height: 1.4))),
+          const Row(children: [
+            Icon(Icons.lightbulb_outline_rounded, size: 23, color: kGold),
+            SizedBox(width: 7),
+            Text('오늘의 산책 팁', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800, letterSpacing: -0.5)),
+          ]),
+          const SizedBox(height: 8),
+          Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                for (final (_, t) in tips) Padding(padding: const EdgeInsets.symmetric(vertical: 3), child: Text(t, style: const TextStyle(fontSize: 13.5, height: 1.45, letterSpacing: -0.3))),
               ]),
             ),
+            if (cold) Padding(padding: const EdgeInsets.only(left: 6), child: Image.asset('assets/art/pet_scarf.png', width: 104, filterQuality: FilterQuality.medium)),
+          ]),
         ]),
       );
 }
