@@ -209,7 +209,7 @@ class _Thumb extends StatelessWidget {
           aspectRatio: 16 / 9,
           child: Stack(fit: StackFit.expand, children: [
             Container(color: const Color(0xFFF3EEE4)),
-            Image.network(x.thumb, fit: BoxFit.cover, errorBuilder: (_, __, ___) => const SizedBox.shrink()),
+            _ThumbImg(x.v),
             Center(
               child: Container(
                 width: big ? 52 : 38,
@@ -432,4 +432,53 @@ class _Row extends StatelessWidget {
           ]),
         ),
       );
+}
+
+// 썸네일 그림: 한 번 실패하면 빈 칸으로 남던 것을, 다른 주소로 바꿔 가며 몇 번 다시 받아 본다 (대표님 11-28: 휴대폰에서 안 나옴)
+class _ThumbImg extends StatefulWidget {
+  final String v;
+  const _ThumbImg(this.v);
+  @override
+  State<_ThumbImg> createState() => _ThumbImgState();
+}
+
+class _ThumbImgState extends State<_ThumbImg> {
+  int n = 0;
+  bool waiting = false;
+  List<String> get urls => [
+        'https://i.ytimg.com/vi/${widget.v}/mqdefault.jpg',
+        'https://img.youtube.com/vi/${widget.v}/mqdefault.jpg',
+        'https://i.ytimg.com/vi/${widget.v}/hqdefault.jpg',
+        'https://i3.ytimg.com/vi/${widget.v}/mqdefault.jpg',
+      ];
+
+  @override
+  void didUpdateWidget(_ThumbImg old) {
+    super.didUpdateWidget(old);
+    if (old.v != widget.v) n = 0;
+  }
+
+  void _next() {
+    if (waiting || n >= 7) return; // 주소 4개를 두 바퀴까지
+    waiting = true;
+    Future.delayed(Duration(milliseconds: 400 + 600 * n), () {
+      waiting = false;
+      if (mounted) setState(() => n++);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final u = urls[n % urls.length];
+    return Image.network(
+      u,
+      key: ValueKey('$u#$n'),
+      fit: BoxFit.cover,
+      gaplessPlayback: true,
+      errorBuilder: (_, __, ___) {
+        _next();
+        return const SizedBox.shrink();
+      },
+    );
+  }
 }
