@@ -102,7 +102,7 @@ class _PetLostPageState extends State<PetLostPage> {
           const Spacer(),
           InkWell(
             onTap: () => setState(() => wide = !wide),
-            child: Padding(padding: const EdgeInsets.all(6), child: Text(wide ? '${sido.isEmpty ? '시도' : sido} 전체' : '${gu.isEmpty ? '우리 구' : gu}만', style: const TextStyle(fontSize: 12, color: kBlue, fontWeight: FontWeight.w600))),
+            child: Padding(padding: const EdgeInsets.all(6), child: Text(wide ? '${sido.isEmpty ? '시도' : sido} 전체' : '${gu.isEmpty ? '우리 구' : gu}만', style: const TextStyle(fontSize: 12, color: kPoint, fontWeight: FontWeight.w600))),
           ),
         ]),
         const SizedBox(height: 10),
@@ -143,15 +143,15 @@ class _Card extends StatelessWidget {
             width: 104,
             height: 116,
             child: x.img.isEmpty
-                ? const ColoredBox(color: Color(0xFFF1F4F8), child: Center(child: LineIcon('pet', size: 40)))
-                : Image.network(x.img, fit: BoxFit.cover, errorBuilder: (_, __, ___) => const ColoredBox(color: Color(0xFFF1F4F8))),
+                ? const ColoredBox(color: Color(0xFFF6F1E8), child: Center(child: LineIcon('pet', size: 40)))
+                : Image.network(x.img, fit: BoxFit.cover, errorBuilder: (_, __, ___) => const ColoredBox(color: Color(0xFFF6F1E8))),
           ),
           Expanded(
             child: Padding(
               padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Row(children: [
-                  Pill(x.lost ? '실종' : '보호 중', color: x.lost ? const Color(0xFFE5484D) : kBlue, bg: x.lost ? const Color(0xFFFDEEF0) : const Color(0xFFEAF2FF)),
+                  Pill(x.lost ? '실종' : '보호 중', color: x.lost ? const Color(0xFFE5484D) : kPoint, bg: x.lost ? const Color(0xFFFDEEF0) : const Color(0xFFFFF3D6)),
                   const SizedBox(width: 6),
                   Text(x.date, style: T.tiny),
                 ]),
@@ -162,7 +162,7 @@ class _Card extends StatelessWidget {
                 Text(x.place, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12.5, height: 1.4)),
                 if (x.care.isNotEmpty || x.tel.isNotEmpty) ...[
                   const SizedBox(height: 4),
-                  Text([x.care, x.tel].where((e) => e.isNotEmpty).join(' · '), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, color: kBlue, fontWeight: FontWeight.w600)),
+                  Text([x.care, x.tel].where((e) => e.isNotEmpty).join(' · '), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, color: kPoint, fontWeight: FontWeight.w600)),
                 ],
               ]),
             ),

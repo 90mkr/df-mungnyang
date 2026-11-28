@@ -7,7 +7,7 @@ import sys
 
 what = set(sys.argv[1:]) or {"web", "android"}
 APP = "멍냥캐슬"
-BLUE = "#0187FD"  # 첫 화면 바탕
+BLUE = "#FFE085"  # 첫 화면 바탕
 
 if "web" in what and os.path.isdir("web"):
     os.makedirs("web/icons", exist_ok=True)

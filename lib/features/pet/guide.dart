@@ -169,7 +169,7 @@ class _PetGuidePageState extends State<PetGuidePage> {
             InkWell(
               onTap: () => setState(() => kidIdx = (kidIdx + 1) % ks.length),
               borderRadius: BorderRadius.circular(8),
-              child: const Padding(padding: EdgeInsets.symmetric(horizontal: 6, vertical: 4), child: Text('다른 아이', style: TextStyle(fontSize: 12, color: kBlue, fontWeight: FontWeight.w600))),
+              child: const Padding(padding: EdgeInsets.symmetric(horizontal: 6, vertical: 4), child: Text('다른 아이', style: TextStyle(fontSize: 12, color: kPoint, fontWeight: FontWeight.w600))),
             ),
         ]),
       ),
@@ -322,7 +322,7 @@ class PetGuideArticle extends StatelessWidget {
         const SizedBox(height: 10),
         Wrap(spacing: 6, runSpacing: 6, children: [
           Pill(item.kind == '공통' ? '강아지·고양이' : item.kind),
-          if (reviewed) const Pill('수의사 감수', color: kBlue, bg: Color(0xFFEEF3FF)),
+          if (reviewed) const Pill('수의사 감수', color: kPoint, bg: Color(0xFFFFF3D6)),
         ]),
         const SizedBox(height: 18),
         for (final b in item.body) ...[_block(context, b), const SizedBox(height: 14)],
@@ -405,10 +405,10 @@ class PetGuideArticle extends StatelessWidget {
         );
       case 'tip':
         return Container(
-          decoration: BoxDecoration(color: const Color(0xFFF4F6F9), borderRadius: BorderRadius.circular(12)),
+          decoration: BoxDecoration(color: const Color(0xFFF8F3EA), borderRadius: BorderRadius.circular(12)),
           padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
           child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            const Text('요령', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: kBlue)),
+            const Text('요령', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: kPoint)),
             const SizedBox(width: 10),
             Expanded(child: Text('${b['x']}', style: const TextStyle(fontSize: 13.5, height: 1.5))),
           ]),

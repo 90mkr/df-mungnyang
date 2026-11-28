@@ -145,12 +145,12 @@ class _DongneMapState extends State<DongneMap> {
                   Container(
                     constraints: const BoxConstraints(maxWidth: 170),
                     padding: const EdgeInsets.fromLTRB(7, 5, 11, 5),
-                    decoration: BoxDecoration(color: kBlue, borderRadius: BorderRadius.circular(14), boxShadow: [BoxShadow(color: kBlue.withValues(alpha: 0.35), blurRadius: 12)]),
+                    decoration: BoxDecoration(color: kPoint, borderRadius: BorderRadius.circular(14), boxShadow: [BoxShadow(color: kPoint.withValues(alpha: 0.35), blurRadius: 12)]),
                     child: Row(mainAxisSize: MainAxisSize.min, children: [
                       Flexible(child: Text(c.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: Colors.white, height: 1.2))),
                     ]),
                   ),
-                  CustomPaint(size: const Size(10, 6), painter: _Tail(kBlue)),
+                  CustomPaint(size: const Size(10, 6), painter: _Tail(kPoint)),
                 ]),
               ),
             ),
@@ -247,7 +247,7 @@ class _Dot extends StatelessWidget {
         child: Container(
           width: 11,
           height: 11,
-          decoration: BoxDecoration(color: kBlue, shape: BoxShape.circle, border: Border.all(color: Colors.white, width: 2), boxShadow: const [BoxShadow(color: Color(0x33000000), blurRadius: 3)]),
+          decoration: BoxDecoration(color: kPoint, shape: BoxShape.circle, border: Border.all(color: Colors.white, width: 2), boxShadow: const [BoxShadow(color: Color(0x33000000), blurRadius: 3)]),
         ),
       );
 }
@@ -274,8 +274,8 @@ class _PlainCard extends StatelessWidget {
                   if (p.sub.isNotEmpty) ...[const SizedBox(height: 3), Text(p.sub, maxLines: 2, overflow: TextOverflow.ellipsis, style: T.small)],
                 ]),
               ),
-              if (p.onTap != null) const Text('자세히', style: TextStyle(fontSize: 12.5, color: kBlue, fontWeight: FontWeight.w700)),
-              if (p.onTap != null) const Icon(Icons.chevron_right_rounded, color: kBlue, size: 20),
+              if (p.onTap != null) const Text('자세히', style: TextStyle(fontSize: 12.5, color: kPoint, fontWeight: FontWeight.w700)),
+              if (p.onTap != null) const Icon(Icons.chevron_right_rounded, color: kPoint, size: 20),
               IconButton(onPressed: close, icon: const Icon(Icons.close_rounded, size: 20, color: kMute)),
             ]),
           ),
@@ -300,7 +300,7 @@ class _IconPin extends StatelessWidget {
         curve: Curves.easeOutBack,
         alignment: Alignment.bottomCenter,
         child: Container(
-          decoration: BoxDecoration(boxShadow: [BoxShadow(color: (on ? kBlue : const Color(0xFF1C3A6E)).withValues(alpha: on ? 0.22 : 0.10), blurRadius: 12, spreadRadius: -4)]),
+          decoration: BoxDecoration(boxShadow: [BoxShadow(color: (on ? kPoint : const Color(0xFF6B4A1E)).withValues(alpha: on ? 0.22 : 0.10), blurRadius: 12, spreadRadius: -4)]),
           child: Image.asset('assets/icons/$file.png', width: 46, height: 46, filterQuality: FilterQuality.medium),
         ),
       );
@@ -315,10 +315,10 @@ class _IconPin extends StatelessWidget {
           height: on ? 40 : 34,
           alignment: Alignment.center,
           decoration: BoxDecoration(
-            color: on ? kBlue : Colors.white,
+            color: on ? kPoint : Colors.white,
             borderRadius: BorderRadius.circular(on ? 13 : 11),
-            border: Border.all(color: on ? kBlue : const Color(0xFFD5DCE8)),
-            boxShadow: [BoxShadow(color: (on ? kBlue : const Color(0xFF1C3A6E)).withValues(alpha: on ? 0.35 : 0.16), blurRadius: on ? 14 : 8)],
+            border: Border.all(color: on ? kPoint : const Color(0xFFE0D6C3)),
+            boxShadow: [BoxShadow(color: (on ? kPoint : const Color(0xFF6B4A1E)).withValues(alpha: on ? 0.35 : 0.16), blurRadius: on ? 14 : 8)],
           ),
           child: Container(
             width: on ? 32 : 28,
@@ -328,7 +328,7 @@ class _IconPin extends StatelessWidget {
             child: LineIcon(icon, size: on ? 26 : 24),
           ),
         ),
-        CustomPaint(size: const Size(10, 6), painter: _Tail(on ? kBlue : Colors.white)),
+        CustomPaint(size: const Size(10, 6), painter: _Tail(on ? kPoint : Colors.white)),
       ]);
 }
 
@@ -344,9 +344,9 @@ class _Badge extends StatelessWidget {
         Container(
           padding: const EdgeInsets.fromLTRB(6, 4, 9, 4),
           decoration: BoxDecoration(
-            color: on ? kBlue : Colors.white,
+            color: on ? kPoint : Colors.white,
             borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: on ? kBlue : const Color(0xFFCDD3DD)),
+            border: Border.all(color: on ? kPoint : const Color(0xFFDDD2BF)),
             boxShadow: kShadow,
           ),
           child: Row(mainAxisSize: MainAxisSize.min, children: [
@@ -354,7 +354,7 @@ class _Badge extends StatelessWidget {
             Text(text, maxLines: 1, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, height: 1.1, color: on ? Colors.white : kInk)),
           ]),
         ),
-        CustomPaint(size: const Size(8, 5), painter: _Tail(on ? kBlue : const Color(0xFFCDD3DD))),
+        CustomPaint(size: const Size(8, 5), painter: _Tail(on ? kPoint : const Color(0xFFDDD2BF))),
       ]);
 }
 

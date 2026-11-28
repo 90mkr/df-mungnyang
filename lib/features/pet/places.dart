@@ -240,13 +240,13 @@ class _Hero extends StatelessWidget {
           color: Colors.white,
           borderRadius: BorderRadius.circular(18),
           border: Border.all(color: kLine),
-          boxShadow: [BoxShadow(color: kBlue.withValues(alpha: 0.08), blurRadius: 18)],
+          boxShadow: [BoxShadow(color: kPoint.withValues(alpha: 0.08), blurRadius: 18)],
         ),
         child: InkWell(
           onTap: () => showPetPlace(context, p, m),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Row(children: [
-              Text(night ? '가장 가까운 24시·응급 병원' : '가장 가까운 동물병원', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: kBlue)),
+              Text(night ? '가장 가까운 24시·응급 병원' : '가장 가까운 동물병원', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: kPoint)),
               const Spacer(),
               if (night) const Pill('밤에도 진료', color: kPetGreen, bg: Color(0xFFE5F6EC)),
             ]),
@@ -373,7 +373,7 @@ Future<void> showPetPlace(BuildContext context, PetPlace p, double m) => showShe
                     Clipboard.setData(ClipboardData(text: v));
                     toast(ctx, '주소를 복사했어요');
                   },
-                  child: const Padding(padding: EdgeInsets.only(left: 8), child: Text('복사', style: TextStyle(fontSize: 12, color: kBlue, fontWeight: FontWeight.w700))),
+                  child: const Padding(padding: EdgeInsets.only(left: 8), child: Text('복사', style: TextStyle(fontSize: 12, color: kPoint, fontWeight: FontWeight.w700))),
                 ),
             ]),
           );

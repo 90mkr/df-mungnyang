@@ -134,7 +134,7 @@ class _KidCard extends StatelessWidget {
                   width: 56,
                   child: Text(ddayText(dayDiff(c.next, now)),
                       style: TextStyle(
-                          fontSize: 14, fontWeight: FontWeight.w800, letterSpacing: -0.3, color: dayDiff(c.next, now) <= 3 && c == cares.first ? kBlue : kInk)),
+                          fontSize: 14, fontWeight: FontWeight.w800, letterSpacing: -0.3, color: dayDiff(c.next, now) <= 3 && c == cares.first ? kPoint : kInk)),
                 ),
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

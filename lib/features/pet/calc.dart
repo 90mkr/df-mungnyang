@@ -210,7 +210,7 @@ class _PetCalcPageState extends State<PetCalcPage> {
   Widget _big(String label, String value, String sub) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text(label, style: T.small),
         const SizedBox(height: 2),
-        Text(value, style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w800, color: kBlue, letterSpacing: -0.8)),
+        Text(value, style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w800, color: kPoint, letterSpacing: -0.8)),
         Text(sub, style: T.tiny),
       ]);
 
@@ -252,7 +252,7 @@ class _WeightChart extends CustomPainter {
     final t0 = h.first.$1, span = math.max(1, h.last.$1.difference(t0).inDays);
     Offset at((DateTime, double) e) => Offset(
         8 + (size.width - 16) * e.$1.difference(t0).inDays / span, 10 + (size.height - 28) * (1 - (e.$2 - lo) / (hi - lo)));
-    final grid = Paint()..color = const Color(0xFFEDF0F4);
+    final grid = Paint()..color = const Color(0xFFF1EADC);
     for (var i = 0; i < 3; i++) {
       final y = 10 + (size.height - 28) * i / 2;
       canvas.drawLine(Offset(0, y), Offset(size.width, y), grid);
@@ -262,11 +262,11 @@ class _WeightChart extends CustomPainter {
       path.lineTo(at(e).dx, at(e).dy);
     }
     canvas.drawPath(path, Paint()
-      ..color = kBlue
+      ..color = kPoint
       ..strokeWidth = 2
       ..style = PaintingStyle.stroke);
     for (final e in h) {
-      canvas.drawCircle(at(e), 3, Paint()..color = kBlue);
+      canvas.drawCircle(at(e), 3, Paint()..color = kPoint);
     }
     final tp = TextPainter(textDirection: TextDirection.ltr);
     void label(String s, Offset o) {

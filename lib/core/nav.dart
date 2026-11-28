@@ -43,7 +43,7 @@ Future<void> startNav(BuildContext context, {required String name, required doub
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: 6),
               child: Row(children: [
-                Icon(keep ? Icons.check_box_rounded : Icons.check_box_outline_blank_rounded, size: 19, color: keep ? kBlue : kMute),
+                Icon(keep ? Icons.check_box_rounded : Icons.check_box_outline_blank_rounded, size: 19, color: keep ? kPoint : kMute),
                 const SizedBox(width: 6),
                 const Text('다음부터 이 앱으로 바로 열기', style: TextStyle(fontSize: 13, color: kSub)),
               ]),

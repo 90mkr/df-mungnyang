@@ -82,7 +82,7 @@ class _TownPickPageState extends State<TownPickPage> {
         TextField(controller: q, onChanged: (_) => setState(() {}), textInputAction: TextInputAction.search, style: const TextStyle(fontSize: 14.5), decoration: inputDeco('구·시·군 이름으로 찾기 (예: 연수구)')),
         const SizedBox(height: 12),
         if (loading)
-          const Padding(padding: EdgeInsets.all(30), child: Center(child: CircularProgressIndicator(strokeWidth: 1.6, color: kBlue)))
+          const Padding(padding: EdgeInsets.all(30), child: Center(child: CircularProgressIndicator(strokeWidth: 1.6, color: kPoint)))
         else ...[
           if (t.isEmpty) ...[
             Wrap(spacing: 8, runSpacing: 8, children: [for (final s in sidos) ChoiceChipBox(s, on: s == sido, onTap: () => setState(() => sido = s))]),
@@ -95,7 +95,7 @@ class _TownPickPageState extends State<TownPickPage> {
               decoration: cardBox(),
               child: Column(children: [
                 for (var i = 0; i < list.length; i++) ...[
-                  if (i > 0) const Divider(height: 1, color: Color(0xFFEFF1F4)),
+                  if (i > 0) const Divider(height: 1, color: Color(0xFFF1EADC)),
                   InkWell(
                     onTap: () => _area(list[i]),
                     child: Padding(

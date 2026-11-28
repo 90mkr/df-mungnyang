@@ -371,7 +371,7 @@ class _TalkRow extends StatelessWidget {
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Row(children: [
               Text(talkCatName(p.cat), style: const TextStyle(fontSize: 11, color: kSub, fontWeight: FontWeight.w700)),
-              if (p.done) ...[const SizedBox(width: 5), Text(p.cat == 'lost' ? '찾았어요' : '완료', style: const TextStyle(fontSize: 11, color: kBlue, fontWeight: FontWeight.w700))],
+              if (p.done) ...[const SizedBox(width: 5), Text(p.cat == 'lost' ? '찾았어요' : '완료', style: const TextStyle(fontSize: 11, color: kPoint, fontWeight: FontWeight.w700))],
             ]),
             const SizedBox(height: 1),
             Text(p.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, letterSpacing: -0.3)),
@@ -477,7 +477,7 @@ class _PetTalkPageState extends State<PetTalkPage> {
                   onTap: _write,
                   child: Container(
                     padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
-                    decoration: BoxDecoration(color: kBlue, borderRadius: BorderRadius.circular(16)),
+                    decoration: BoxDecoration(color: kPoint, borderRadius: BorderRadius.circular(16)),
                     child: const Row(mainAxisSize: MainAxisSize.min, children: [
                       Icon(Icons.edit_rounded, size: 14, color: Colors.white),
                       SizedBox(width: 5),
@@ -539,7 +539,7 @@ class _PetTalkPageState extends State<PetTalkPage> {
           // 휴대폰 아래 단추 줄(내비게이션 바)에 가리지 않게 (대표님 11-26 「너무 밑」)
           bottom: 18 + MediaQuery.of(context).viewPadding.bottom,
           child: Material(
-            color: kBlue,
+            color: kPoint,
             borderRadius: BorderRadius.circular(26),
             elevation: 2,
             shadowColor: Colors.black26,
@@ -682,7 +682,7 @@ class _PostPageState extends State<_PostPage> {
               IconButton(onPressed: _more, icon: const Icon(Icons.more_horiz_rounded, color: kSub)),
             ]),
             const SizedBox(height: 14),
-            if (p.done) ...[Text(p.cat == 'lost' ? '찾았어요' : '완료', style: const TextStyle(fontSize: 12, color: kBlue, fontWeight: FontWeight.w700)), const SizedBox(height: 4)],
+            if (p.done) ...[Text(p.cat == 'lost' ? '찾았어요' : '완료', style: const TextStyle(fontSize: 12, color: kPoint, fontWeight: FontWeight.w700)), const SizedBox(height: 4)],
             Text(p.title, style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w800, letterSpacing: -0.6, height: 1.3)),
             const SizedBox(height: 10),
             if (p.text.isNotEmpty) Text(p.text, style: const TextStyle(fontSize: 14, height: 1.55)),
@@ -722,7 +722,7 @@ class _PostPageState extends State<_PostPage> {
               child: Container(
                 height: 40,
                 padding: const EdgeInsets.symmetric(horizontal: 12),
-                decoration: BoxDecoration(color: const Color(0xFFF3F5F9), borderRadius: BorderRadius.circular(20)),
+                decoration: BoxDecoration(color: const Color(0xFFF7F2E9), borderRadius: BorderRadius.circular(20)),
                 alignment: Alignment.centerLeft,
                 child: TextField(
                   controller: input,
@@ -942,8 +942,8 @@ class _WritePageState extends State<_WritePage> {
                       margin: const EdgeInsets.only(right: 4),
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(12),
-                        color: mood == '${moodKind}_$n' ? const Color(0xFFEEF3FF) : null,
-                        border: Border.all(color: mood == '${moodKind}_$n' ? kBlue : Colors.transparent),
+                        color: mood == '${moodKind}_$n' ? const Color(0xFFFFF3D6) : null,
+                        border: Border.all(color: mood == '${moodKind}_$n' ? kPoint : Colors.transparent),
                       ),
                       child: Center(child: Emo('${moodKind}_$n', size: 48)),
                     ),

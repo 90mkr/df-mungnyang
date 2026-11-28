@@ -128,7 +128,7 @@ class Pill extends StatelessWidget {
   final String text;
   final Color color;
   final Color bg;
-  const Pill(this.text, {super.key, this.color = kSub, this.bg = const Color(0xFFF1F3F6)});
+  const Pill(this.text, {super.key, this.color = kSub, this.bg = const Color(0xFFF6F1E8)});
   @override
   Widget build(BuildContext context) => Container(
         padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
@@ -149,14 +149,14 @@ class Btn extends StatelessWidget {
   Widget build(BuildContext context) {
     final fg = primary ? Colors.white : kInk;
     return Material(
-      color: primary ? kBlue : Colors.white,
+      color: primary ? kPoint : Colors.white,
       borderRadius: BorderRadius.circular(10),
       child: InkWell(
         borderRadius: BorderRadius.circular(10),
         onTap: onTap,
         child: Container(
           height: h,
-          decoration: primary ? null : BoxDecoration(borderRadius: BorderRadius.circular(10), border: Border.all(color: const Color(0xFFD5D9E0))),
+          decoration: primary ? null : BoxDecoration(borderRadius: BorderRadius.circular(10), border: Border.all(color: const Color(0xFFDDD3C2))),
           alignment: Alignment.center,
           child: Row(mainAxisSize: MainAxisSize.min, children: [
             if (icon != null) ...[
@@ -238,7 +238,7 @@ class Field extends StatelessWidget {
           if (label.isNotEmpty) ...[
             Text.rich(TextSpan(children: [
               TextSpan(text: label),
-              if (need) const TextSpan(text: ' *', style: TextStyle(color: kBlue)),
+              if (need) const TextSpan(text: ' *', style: TextStyle(color: kPoint)),
             ]), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
             const SizedBox(height: 6),
           ],
@@ -266,7 +266,7 @@ InputDecoration inputDeco(String hint) => InputDecoration(
       contentPadding: const EdgeInsets.symmetric(horizontal: 13, vertical: 12),
       border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: const BorderSide(color: kLine)),
       enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: const BorderSide(color: kLine)),
-      focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: const BorderSide(color: kBlue)),
+      focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: const BorderSide(color: kPoint)),
     );
 
 // 고르기 칩 (네모에 가까운 둥근 칸)
@@ -283,10 +283,10 @@ class ChoiceChipBox extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 8),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(9),
-            color: on ? const Color(0xFFEEF3FF) : Colors.white,
-            border: Border.all(color: on ? kBlue : kLine),
+            color: on ? const Color(0xFFFFF3D6) : Colors.white,
+            border: Border.all(color: on ? kPoint : kLine),
           ),
-          child: Text(text, style: TextStyle(fontSize: 13, color: on ? kBlue : kInk, fontWeight: FontWeight.w500)),
+          child: Text(text, style: TextStyle(fontSize: 13, color: on ? kPoint : kInk, fontWeight: FontWeight.w500)),
         ),
       );
 }
@@ -352,7 +352,7 @@ class MainValue extends StatelessWidget {
   const MainValue(this.value, this.label, {super.key});
   @override
   Widget build(BuildContext context) => Column(crossAxisAlignment: CrossAxisAlignment.end, mainAxisSize: MainAxisSize.min, children: [
-        Text(value, style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w800, color: kBlue, letterSpacing: -0.5, height: 1.15)),
+        Text(value, style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w800, color: kPoint, letterSpacing: -0.5, height: 1.15)),
         if (label.isNotEmpty) Text(label, style: T.tiny),
       ]);
 }

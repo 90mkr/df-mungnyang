@@ -74,7 +74,7 @@ class MeTab extends StatelessWidget {
   Widget _group(List<Widget> rows) => Container(
         decoration: cardBox(),
         child: Column(children: [
-          for (var i = 0; i < rows.length; i++) ...[if (i > 0) const Divider(height: 1, color: Color(0xFFEFF1F4)), rows[i]],
+          for (var i = 0; i < rows.length; i++) ...[if (i > 0) const Divider(height: 1, color: Color(0xFFF1EADC)), rows[i]],
         ]),
       );
 

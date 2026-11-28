@@ -583,7 +583,7 @@ class _Hero extends StatelessWidget {
             InkWell(
               onTap: onPick,
               borderRadius: BorderRadius.circular(8),
-              child: const Padding(padding: EdgeInsets.symmetric(horizontal: 6, vertical: 2), child: Text('기준 바꾸기', style: TextStyle(fontSize: 11.5, color: kBlue, fontWeight: FontWeight.w600))),
+              child: const Padding(padding: EdgeInsets.symmetric(horizontal: 6, vertical: 2), child: Text('기준 바꾸기', style: TextStyle(fontSize: 11.5, color: kPoint, fontWeight: FontWeight.w600))),
             ),
         ]),
         const SizedBox(height: 10),
@@ -592,7 +592,7 @@ class _Hero extends StatelessWidget {
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text.rich(TextSpan(children: [
                 const TextSpan(text: '지금 산책  ', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w300, color: kInk)),
-                TextSpan(text: kWalkShort[lv], style: TextStyle(fontSize: 30, fontWeight: FontWeight.w800, letterSpacing: -1, color: lv == 0 ? kBlue : kInk)),
+                TextSpan(text: kWalkShort[lv], style: TextStyle(fontSize: 30, fontWeight: FontWeight.w800, letterSpacing: -1, color: lv == 0 ? kPoint : kInk)),
               ])),
               const SizedBox(height: 2),
               if (j != null && j.why.isNotEmpty) Text(j.why.take(2).join(' · '), style: const TextStyle(fontSize: 12.5, color: kSub, fontWeight: FontWeight.w600)),
@@ -641,7 +641,7 @@ class _Gauge extends CustomPainter {
         ..style = PaintingStyle.stroke
         ..strokeWidth = on ? 9 : 7
         ..strokeCap = StrokeCap.butt
-        ..color = on ? (level == 0 ? kBlue : kInk) : const Color(0xFFE6EAF0);
+        ..color = on ? (level == 0 ? kPoint : kInk) : const Color(0xFFEDE5D6);
       canvas.drawArc(Rect.fromCircle(center: c, radius: r), start, seg, false, p);
     }
     // 바늘 끝 점
@@ -679,7 +679,7 @@ class _Hours extends StatelessWidget {
         Row(children: [
           MixTitle(title.$1, title.$2, size: 14.5),
           const Spacer(),
-          if (b != null) Text('추천 ${runText(b)}', style: const TextStyle(fontSize: 11.5, color: kBlue, fontWeight: FontWeight.w700)),
+          if (b != null) Text('추천 ${runText(b)}', style: const TextStyle(fontSize: 11.5, color: kPoint, fontWeight: FontWeight.w700)),
         ]),
         const SizedBox(height: 10),
         if (list.isEmpty)
@@ -692,7 +692,7 @@ class _Hours extends StatelessWidget {
                 SizedBox(
                   width: 40,
                   child: Column(children: [
-                    if (!compact) Text(h.temp == null ? '' : '${h.temp!.round()}°', style: TextStyle(fontSize: 11, color: inBest(h.t) ? kBlue : kSub, fontWeight: FontWeight.w600)),
+                    if (!compact) Text(h.temp == null ? '' : '${h.temp!.round()}°', style: TextStyle(fontSize: 11, color: inBest(h.t) ? kPoint : kSub, fontWeight: FontWeight.w600)),
                     const SizedBox(height: 4),
                     SizedBox(
                       height: barMax,
@@ -702,14 +702,14 @@ class _Hours extends StatelessWidget {
                           width: 14,
                           height: barMax * (4 - j.level) / 4,
                           decoration: BoxDecoration(
-                            color: inBest(h.t) ? kBlue : (j.level >= 3 ? const Color(0xFFE6EAF0) : const Color(0xFFC9D0DB)),
+                            color: inBest(h.t) ? kPoint : (j.level >= 3 ? const Color(0xFFEDE5D6) : const Color(0xFFD9CFBE)),
                             borderRadius: BorderRadius.circular(3),
                           ),
                         ),
                       ),
                     ),
                     const SizedBox(height: 5),
-                    Text('${h.t.hour}시', style: TextStyle(fontSize: 10.5, color: inBest(h.t) ? kBlue : kSub, fontWeight: inBest(h.t) ? FontWeight.w700 : FontWeight.w400)),
+                    Text('${h.t.hour}시', style: TextStyle(fontSize: 10.5, color: inBest(h.t) ? kPoint : kSub, fontWeight: inBest(h.t) ? FontWeight.w700 : FontWeight.w400)),
                     if (!compact) ...[
                       const SizedBox(height: 1),
                       Text(kWalkShort[j.level], style: const TextStyle(fontSize: 10, color: kMute)),

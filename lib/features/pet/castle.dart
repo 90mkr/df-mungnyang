@@ -78,7 +78,7 @@ class KidHello extends StatelessWidget {
                   ),
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                    decoration: BoxDecoration(color: kBlue, borderRadius: BorderRadius.circular(20)),
+                    decoration: BoxDecoration(color: kPoint, borderRadius: BorderRadius.circular(20)),
                     child: const Text('등록', style: TextStyle(fontSize: 12.5, color: Colors.white, fontWeight: FontWeight.w700)),
                   ),
                 ]),
@@ -121,7 +121,7 @@ class KidHello extends StatelessWidget {
                       if (list.length > 1) Padding(padding: const EdgeInsets.only(left: 6, bottom: 2), child: Text('외 ${list.length - 1}', style: T.tiny)),
                     ]),
                     const SizedBox(height: 3),
-                    Text(line, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12.5, color: hot ? kBlue : kSub, fontWeight: hot ? FontWeight.w700 : FontWeight.w500, letterSpacing: -0.3)),
+                    Text(line, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12.5, color: hot ? kPoint : kSub, fontWeight: hot ? FontWeight.w700 : FontWeight.w500, letterSpacing: -0.3)),
                   ]),
                 ),
                 const Icon(Icons.chevron_right_rounded, size: 20, color: kMute),
@@ -304,7 +304,7 @@ class _GuideTodayState extends State<GuideToday> {
                   Expanded(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       Row(children: [
-                        Text(guide.catName(top.cat), style: const TextStyle(fontSize: 11.5, color: kBlue, fontWeight: FontWeight.w700)),
+                        Text(guide.catName(top.cat), style: const TextStyle(fontSize: 11.5, color: kPoint, fontWeight: FontWeight.w700)),
                         if (guide.reviewed.contains(top.id)) const Padding(padding: EdgeInsets.only(left: 6), child: Text('수의사 감수', style: TextStyle(fontSize: 11, color: kSub, fontWeight: FontWeight.w600))),
                       ]),
                       const SizedBox(height: 4),
@@ -422,7 +422,7 @@ class _Tool extends StatelessWidget {
                   if (art != null) Image.asset('assets/art/$art.png', width: 30, height: 30, filterQuality: FilterQuality.medium) else LineIcon(icon, size: 28),
                 ]),
                 const Spacer(),
-                Text(sub, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11.5, color: hot ? kBlue : kSub, fontWeight: hot ? FontWeight.w600 : FontWeight.w400, height: 1.35, letterSpacing: -0.2)),
+                Text(sub, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11.5, color: hot ? kPoint : kSub, fontWeight: hot ? FontWeight.w600 : FontWeight.w400, height: 1.35, letterSpacing: -0.2)),
               ]),
             ),
           ),

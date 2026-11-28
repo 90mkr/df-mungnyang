@@ -92,7 +92,7 @@ class _NMapState extends State<_NMap> {
     final have = _img['dot'];
     if (have != null) return have;
     final img = await NOverlayImage.fromWidget(
-      widget: Container(width: 12, height: 12, decoration: BoxDecoration(color: kBlue, shape: BoxShape.circle, border: Border.all(color: Colors.white, width: 2))),
+      widget: Container(width: 12, height: 12, decoration: BoxDecoration(color: kPoint, shape: BoxShape.circle, border: Border.all(color: Colors.white, width: 2))),
       size: const Size(12, 12),
       context: context,
     );
@@ -128,13 +128,13 @@ class _NMapState extends State<_NMap> {
         Container(
           height: 25,
           padding: const EdgeInsets.fromLTRB(5, 0, 8, 0),
-          decoration: BoxDecoration(color: sel ? kBlue : Colors.white, borderRadius: BorderRadius.circular(13), border: Border.all(color: sel ? kBlue : const Color(0xFFCDD3DD))),
+          decoration: BoxDecoration(color: sel ? kPoint : Colors.white, borderRadius: BorderRadius.circular(13), border: Border.all(color: sel ? kPoint : const Color(0xFFDDD2BF))),
           child: Row(mainAxisSize: MainAxisSize.min, children: [
             if (icon.isNotEmpty && !sel) ...[LineIcon(icon, size: 15), const SizedBox(width: 3)],
             Text(t, maxLines: 1, style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w800, height: 1.1, color: sel ? Colors.white : kInk)),
           ]),
         ),
-        Container(width: 2, height: 5, color: sel ? kBlue : const Color(0xFFCDD3DD)),
+        Container(width: 2, height: 5, color: sel ? kPoint : const Color(0xFFDDD2BF)),
       ]),
     );
     final img = await NOverlayImage.fromWidget(widget: w, size: sz, context: context);
@@ -160,7 +160,7 @@ class _NMapState extends State<_NMap> {
                 decoration: BoxDecoration(
                   color: Colors.white,
                   borderRadius: BorderRadius.circular(sel ? 13 : 10),
-                  border: Border.all(color: sel ? kBlue : const Color(0xFFCFD7E4), width: sel ? 2 : 1),
+                  border: Border.all(color: sel ? kPoint : const Color(0xFFDDD2BF), width: sel ? 2 : 1),
                 ),
                 child: LineIcon(icon, size: sel ? 28 : 23),
               );
@@ -193,7 +193,7 @@ class _NMapState extends State<_NMap> {
             : NOverlayCaption(
                 text: p.name,
                 textSize: p.selected || p.apt ? 13 : 11,
-                color: p.apt || p.selected ? kBlue : kInk,
+                color: p.apt || p.selected ? kPoint : kInk,
                 haloColor: Colors.white,
               ),
         subCaption: p.selected && p.sub.isNotEmpty ? NOverlayCaption(text: p.sub, textSize: 10, color: kSub, haloColor: Colors.white) : null,

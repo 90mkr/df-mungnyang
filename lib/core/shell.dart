@@ -89,8 +89,8 @@ class _ShellState extends State<Shell> {
     return Container(
       decoration: const BoxDecoration(
         color: Colors.white,
-        border: Border(top: BorderSide(color: Color(0xFFE3E8F0))),
-        boxShadow: [BoxShadow(color: Color(0x0F1C3A6E), blurRadius: 10)],
+        border: Border(top: BorderSide(color: Color(0xFFEFE5D2))),
+        boxShadow: [BoxShadow(color: Color(0x0F6B4A1E), blurRadius: 10)],
       ),
       child: SafeArea(
         top: false,
@@ -112,7 +112,7 @@ class _ShellState extends State<Shell> {
                           duration: const Duration(milliseconds: 180),
                           width: tab == i ? 36 : 0,
                           height: 3,
-                          decoration: const BoxDecoration(color: kBlue, borderRadius: BorderRadius.vertical(bottom: Radius.circular(2))),
+                          decoration: const BoxDecoration(color: kPoint, borderRadius: BorderRadius.vertical(bottom: Radius.circular(2))),
                         ),
                       ),
                     ),
@@ -124,14 +124,14 @@ class _ShellState extends State<Shell> {
                           child: AnimatedContainer(
                             duration: const Duration(milliseconds: 180),
                             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 3),
-                            decoration: BoxDecoration(color: tab == i ? const Color(0xFFE3EDFF) : Colors.transparent, borderRadius: BorderRadius.circular(14)),
+                            decoration: BoxDecoration(color: tab == i ? const Color(0xFFFFE9B0) : Colors.transparent, borderRadius: BorderRadius.circular(14)),
                             child: Image.asset(items[i].$1, width: 27, height: 27, filterQuality: FilterQuality.medium),
                           ),
                         ),
                         const SizedBox(height: 4),
                         Text(items[i].$2,
                             maxLines: 1,
-                            style: TextStyle(fontSize: 11, fontWeight: tab == i ? FontWeight.w800 : FontWeight.w500, color: tab == i ? kBlue : const Color(0xFF5B6475), letterSpacing: -0.3)),
+                            style: TextStyle(fontSize: 11, fontWeight: tab == i ? FontWeight.w800 : FontWeight.w500, color: tab == i ? kPoint : const Color(0xFF8A7D70), letterSpacing: -0.3)),
                       ]),
                     ),
                   ]),
@@ -159,26 +159,26 @@ class _Based extends StatelessWidget {
       );
 }
 
-// 첫 화면: 파랑 바탕 + 앱 이름 + 강아지·고양이 그림
+// 첫 화면: 버터 노랑 바탕 + 앱 이름 + 강아지·고양이 그림
 class _Splash extends StatelessWidget {
   const _Splash();
   @override
   Widget build(BuildContext context) => Scaffold(
-        backgroundColor: const Color(0xFF0187FD),
+        backgroundColor: const Color(0xFFFFE085),
         body: SafeArea(
           child: Column(crossAxisAlignment: CrossAxisAlignment.center, children: [
             const Spacer(flex: 3),
-            const Text('우리 아이와 함께하는 반려 생활', style: TextStyle(fontSize: 15, color: Color(0xD9FFFFFF), fontWeight: FontWeight.w500, letterSpacing: -0.3)),
+            const Text('우리 아이와 함께하는 반려 생활', style: TextStyle(fontSize: 15, color: Color(0xFF7A5A2E), fontWeight: FontWeight.w600, letterSpacing: -0.3)),
             const SizedBox(height: 8),
             const Text.rich(
               TextSpan(children: [
                 TextSpan(text: '멍냥', style: TextStyle(fontWeight: FontWeight.w800)),
                 TextSpan(text: '캐슬', style: TextStyle(fontWeight: FontWeight.w300)),
               ]),
-              style: TextStyle(fontSize: 46, color: Colors.white, letterSpacing: -1.5, height: 1.1),
+              style: TextStyle(fontSize: 46, color: kPoint, letterSpacing: -1.5, height: 1.1),
             ),
             const SizedBox(height: 24),
-            const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2, color: Color(0xB3FFFFFF))),
+            const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2, color: Color(0x995B3A1F))),
             const Spacer(flex: 2),
             LayoutBuilder(builder: (ctx, box) {
               final w = [box.maxWidth * 0.78, MediaQuery.of(ctx).size.height * 0.42, 420.0].reduce((a, b) => a < b ? a : b);

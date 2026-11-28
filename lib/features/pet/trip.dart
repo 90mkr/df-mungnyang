@@ -147,7 +147,7 @@ class _Seg extends StatelessWidget {
 }
 
 Widget _thumb(String url, double w, double h) {
-  Widget ph() => Container(width: w, height: h, color: const Color(0xFFF1F3F6), alignment: Alignment.center, child: const LineIcon('pet', size: 26));
+  Widget ph() => Container(width: w, height: h, color: const Color(0xFFF6F1E8), alignment: Alignment.center, child: const LineIcon('pet', size: 26));
   if (url.isEmpty) return ph();
   return Image.network(url, width: w, height: h, fit: BoxFit.cover, errorBuilder: (_, __, ___) => ph(),
       webHtmlElementStrategy: kIsWeb ? WebHtmlElementStrategy.prefer : WebHtmlElementStrategy.never);
@@ -188,7 +188,7 @@ Future<void> showTrip(BuildContext context, Trip t, double m) => showSheet(conte
             ClipRRect(borderRadius: BorderRadius.circular(12), child: _thumb(t.img, double.infinity, 170)),
             const SizedBox(height: 12),
           ],
-          Text(t.kindName, style: const TextStyle(fontSize: 12, color: kBlue, fontWeight: FontWeight.w700)),
+          Text(t.kindName, style: const TextStyle(fontSize: 12, color: kPoint, fontWeight: FontWeight.w700)),
           const SizedBox(height: 2),
           Text(t.title, style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w800, letterSpacing: -0.5)),
           const SizedBox(height: 4),

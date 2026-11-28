@@ -208,7 +208,7 @@ class _Thumb extends StatelessWidget {
         child: AspectRatio(
           aspectRatio: 16 / 9,
           child: Stack(fit: StackFit.expand, children: [
-            Container(color: const Color(0xFFEFF1F5)),
+            Container(color: const Color(0xFFF3EEE4)),
             Image.network(x.thumb, fit: BoxFit.cover, errorBuilder: (_, __, ___) => const SizedBox.shrink()),
             Center(
               child: Container(
@@ -331,7 +331,7 @@ class _PetVideoPageState extends State<PetVideoPage> {
                   gid = null;
                 }),
                 borderRadius: BorderRadius.circular(8),
-                child: const Padding(padding: EdgeInsets.symmetric(horizontal: 6, vertical: 4), child: Text('다른 아이', style: TextStyle(fontSize: 12, color: kBlue, fontWeight: FontWeight.w600))),
+                child: const Padding(padding: EdgeInsets.symmetric(horizontal: 6, vertical: 4), child: Text('다른 아이', style: TextStyle(fontSize: 12, color: kPoint, fontWeight: FontWeight.w600))),
               ),
           ]),
         ),
@@ -397,7 +397,7 @@ class _TopText extends StatelessWidget {
   const _TopText({required this.x, required this.source, required this.genre});
   @override
   Widget build(BuildContext context) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text('$genre 추천 영상', style: const TextStyle(fontSize: 11.5, color: kBlue, fontWeight: FontWeight.w700)),
+        Text('$genre 추천 영상', style: const TextStyle(fontSize: 11.5, color: kPoint, fontWeight: FontWeight.w700)),
         const SizedBox(height: 4),
         Text(x.t, maxLines: 3, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800, letterSpacing: -0.5, height: 1.35)),
         const SizedBox(height: 5),

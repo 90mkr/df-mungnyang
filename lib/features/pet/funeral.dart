@@ -107,7 +107,7 @@ class _PetFuneralPageState extends State<PetFuneralPage> {
                       ]),
                     ),
                     if ('${v[i].$1['tel'] ?? ''}'.isNotEmpty)
-                      IconButton(onPressed: () => openUrl('tel:${v[i].$1['tel']}'), icon: const Icon(Icons.call_outlined, size: 20, color: kBlue)),
+                      IconButton(onPressed: () => openUrl('tel:${v[i].$1['tel']}'), icon: const Icon(Icons.call_outlined, size: 20, color: kPoint)),
                   ]),
                 ),
             ]),

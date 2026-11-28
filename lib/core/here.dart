@@ -133,19 +133,19 @@ class _BaseSwitchState extends State<BaseSwitch> {
                     decoration: BoxDecoration(
                       color: on ? Colors.white : Colors.transparent,
                       borderRadius: BorderRadius.circular(18),
-                      border: on && !cp ? Border.all(color: const Color(0xFFC9D8FB)) : null,
-                      boxShadow: on && !cp ? const [BoxShadow(color: Color(0x141C3A6E), blurRadius: 8)] : null,
+                      border: on && !cp ? Border.all(color: const Color(0xFFF0DFA8)) : null,
+                      boxShadow: on && !cp ? const [BoxShadow(color: Color(0x146B4A1E), blurRadius: 8)] : null,
                     ),
                     padding: EdgeInsets.symmetric(horizontal: cp ? 3 : 8),
                     child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                      Icon(ic, size: cp ? 10 : 15, color: on ? kBlue : Colors.white),
+                      Icon(ic, size: cp ? 10 : 15, color: on ? kPoint : Colors.white),
                       SizedBox(width: cp ? 2 : 5),
                       Flexible(
                         child: Text(t,
                             maxLines: 1,
                             softWrap: false,
                             overflow: cp ? TextOverflow.visible : TextOverflow.ellipsis, // 머리 단추는 「…」 없이 고정 (대표님 11-28)
-                            style: TextStyle(fontSize: cp ? 10 : 12.5, fontWeight: on ? FontWeight.w800 : FontWeight.w600, color: on ? (cp ? kBlue : kInk) : Colors.white, letterSpacing: -0.3)),
+                            style: TextStyle(fontSize: cp ? 10 : 12.5, fontWeight: on ? FontWeight.w800 : FontWeight.w600, color: on ? (cp ? kPoint : kInk) : Colors.white, letterSpacing: -0.3)),
                       ),
                     ]),
                   ),
@@ -167,7 +167,7 @@ class _BaseSwitchState extends State<BaseSwitch> {
             child: Container(
             width: cp ? 112 : 260,
             padding: EdgeInsets.all(cp ? 2 : 3),
-            decoration: BoxDecoration(color: kBlue, borderRadius: BorderRadius.circular(21), boxShadow: cp ? null : const [BoxShadow(color: Color(0x332563EB), blurRadius: 14)]), // 파란 바탕 + 흰 글씨, 머리 단추는 3분의 2 크기 (대표님 11-28)
+            decoration: BoxDecoration(color: kPoint, borderRadius: BorderRadius.circular(21), boxShadow: cp ? null : const [BoxShadow(color: Color(0x335B3A1F), blurRadius: 14)]), // 파란 바탕 + 흰 글씨, 머리 단추는 3분의 2 크기 (대표님 11-28)
             child: row,
           ),
           );

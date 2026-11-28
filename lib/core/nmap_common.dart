@@ -38,12 +38,12 @@ class DnLine {
   final List<LatLng> points;
   final Color color;
   final double width;
-  const DnLine(this.points, {this.color = const Color(0xBF2563EB), this.width = 4});
+  const DnLine(this.points, {this.color = const Color(0xD9FF6B57), this.width = 4});
 }
 
 class DnCircle {
   final LatLng pos;
   final double meters;
   final Color fill, line;
-  const DnCircle(this.pos, this.meters, {this.fill = const Color(0x142563EB), this.line = const Color(0x592563EB)});
+  const DnCircle(this.pos, this.meters, {this.fill = const Color(0x1AFF7A66), this.line = const Color(0x80FF7A66)});
 }

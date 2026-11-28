@@ -1,27 +1,30 @@
-// 우리동네 디자인 규칙 (본부 방만 고침)
-// ─ 색: 글자·선은 거의 검정(kInk), 강조는 파랑(kBlue) 한 가지. 줄마다 반복되는 표시는 회색, 파랑은 꼭 짚을 것 하나에만.
+// 멍냥캐슬 디자인 규칙 (대표님 11-28: 따뜻한 노랑 계통)
+// ─ 색: 큰 면은 크림·버터 노랑(kBg·kButter), 글자·단추는 초콜릿 브라운(kInk·kPoint), 코랄(kCoral)은 하트·콘테스트·알림처럼 꼭 짚을 곳에만 조금.
+//      노랑 바탕 위 글자는 흰색 금지(안 보임) — 브라운으로.
 // ─ 글꼴: Pretendard. 제목은 굵은 말 + 가는 말을 섞는다 (예: 「동네」 굵게 + 「전화번호부」 가늘게).
-// ─ 카드: 흰 바탕 + 둥근 모서리 14 + 1px 옅은 회색 선 + 아주 옅은 그림자(아래로 처지지 않게 고르게).
-// ─ 화면 바탕은 아주 옅은 회색(kBg), 카드는 흰색. 테두리는 1px 넘게 쓰지 않는다.
+// ─ 카드: 흰 바탕 + 둥근 모서리 + 1px 옅은 베이지 선 + 아주 옅은 그림자(아래로 처지지 않게 고르게).
+// ─ 화면 바탕은 크림색(kBg), 카드는 흰색. 테두리는 1px 넘게 쓰지 않는다.
 // ─ 아이콘: 가는 선 + 옅은 면 (icons.dart의 LineIcon). 동그라미 안에 넣지 않는다.
 import 'package:flutter/material.dart';
 
-const kBlue = Color(0xFF2563EB); // 강조 (시안 색)
-const kInk = Color(0xFF17181C); // 글자·선
-const kSub = Color(0xFF6B6F7A);
-const kMute = Color(0xFF9A9EA8);
-const kLine = Color(0xFFE1E6EE);
-const kSoft = Color(0xFFE8EEFF); // 아이콘 옅은 면 (파랑 계열)
+const kPoint = Color(0xFF5B3A1F); // 강조·단추: 초콜릿 브라운
+const kButter = Color(0xFFFFD766); // 큰 면: 버터 노랑
+const kCoral = Color(0xFFFF7A66); // 포인트: 코랄 (조금만)
+const kInk = Color(0xFF2C2019); // 글자·선
+const kSub = Color(0xFF75695D);
+const kMute = Color(0xFFA69B8E);
+const kLine = Color(0xFFEEE4D2);
+const kSoft = Color(0xFFFFEFC4); // 아이콘 옅은 면 (노랑 계열)
 const kSoftGreen = Color(0xFFE7F6EE);
 const kSoftOrange = Color(0xFFFFEFE3);
 const kSoftYellow = Color(0xFFFFF4D6);
-const kBg = Color(0xFFF1F5FB); // 아주 옅은 하늘빛 (시안 11-23)
+const kBg = Color(0xFFFFF8E8); // 크림
 const kAppName = '멍냥캐슬'; // 앱 이름 (대표님 11-26 확정)
 
 const kRadius = 16.0;
 const kPad = 20.0; // 휴대폰 화면 양옆 여백
 
-final kShadow = [BoxShadow(color: const Color(0xFF1C3A6E).withValues(alpha: 0.06), blurRadius: 16, offset: Offset.zero)];
+final kShadow = [BoxShadow(color: const Color(0xFF6B4A1E).withValues(alpha: 0.07), blurRadius: 16, offset: Offset.zero)];
 
 // 기본 카드 모양: 모든 기능 카드는 이걸 쓴다
 BoxDecoration cardBox({double r = kRadius, Color color = Colors.white}) => BoxDecoration(
@@ -46,10 +49,10 @@ ThemeData dongneTheme() {
   final base = ThemeData(
     useMaterial3: true,
     fontFamily: 'Pretendard',
-    colorScheme: ColorScheme.fromSeed(seedColor: kBlue, primary: kBlue, surface: Colors.white),
+    colorScheme: ColorScheme.fromSeed(seedColor: kPoint, primary: kPoint, surface: Colors.white),
     scaffoldBackgroundColor: kBg,
     splashFactory: NoSplash.splashFactory,
-    highlightColor: kBlue.withValues(alpha: 0.04),
+    highlightColor: kPoint.withValues(alpha: 0.04),
   );
   return base.copyWith(
     textTheme: base.textTheme.apply(bodyColor: kInk, displayColor: kInk),

@@ -292,9 +292,9 @@ class PetTodayCard extends StatelessWidget {
       decoration: light
           ? cardBox(r: 20)
           : BoxDecoration(
-              gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF1570EA), Color(0xFF0B4DBA)]),
+              gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFFFFE08A), Color(0xFF8A5A12)]),
               borderRadius: BorderRadius.circular(20),
-              boxShadow: [BoxShadow(color: const Color(0xFF0B4DBA).withValues(alpha: 0.16), blurRadius: 18)],
+              boxShadow: [BoxShadow(color: const Color(0xFF8A5A12).withValues(alpha: 0.16), blurRadius: 18)],
             ),
       clipBehavior: Clip.antiAlias,
       child: Stack(children: [
@@ -311,7 +311,7 @@ class PetTodayCard extends StatelessWidget {
                   const SizedBox(height: 10),
                   Text(big, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: light ? kInk : Colors.white, letterSpacing: -0.7, height: 1.2)),
                   const SizedBox(height: 4),
-                  Text(sub, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12.5, color: light ? kBlue : const Color(0xE6FFFFFF), fontWeight: light ? FontWeight.w600 : FontWeight.w400)),
+                  Text(sub, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12.5, color: light ? kPoint : const Color(0xE6FFFFFF), fontWeight: light ? FontWeight.w600 : FontWeight.w400)),
                 ]),
               ),
             ),
@@ -352,18 +352,18 @@ class PetTodayCard extends StatelessWidget {
     final cards = <_HeroStat>[
       _HeroStat(Icons.directions_walk_rounded, '산책', j == null ? '-' : kWalkShort[j.level], best == null ? '' : _bestShort(best), const Color(0xFFE8F8EE), j == null || j.level == 0 ? const Color(0xFF16A34A) : (j.level >= 2 ? const Color(0xFFE5484D) : const Color(0xFFD97706)), onWalk),
       _HeroStat(Icons.thermostat_rounded, '체감', f == null ? '-' : '${f.round()}℃', t == null ? '' : '기온 ${t.round()}℃', const Color(0xFFFDEEF0), const Color(0xFFE5484D), onWalk),
-      _HeroStat(Icons.air_rounded, '미세먼지', dust.isEmpty ? '-' : dust, '', const Color(0xFFE9F2FF), dustLv >= 3 ? const Color(0xFFE5484D) : kBlue, onWalk),
+      _HeroStat(Icons.air_rounded, '미세먼지', dust.isEmpty ? '-' : dust, '', const Color(0xFFFFFFFF), dustLv >= 3 ? const Color(0xFFE5484D) : kPoint, onWalk),
       _HeroStat(Icons.medical_services_outlined, '우리 아이', kidVal, kidSub, const Color(0xFFF1EEFD), const Color(0xFF6D4AE0), onKids),
     ];
     return Container(
       decoration: BoxDecoration(
-        gradient: const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF0187FD), Color(0xFF1A9DFE)]),
+        gradient: const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFFFFE085), Color(0xFFFFD15C)]),
         borderRadius: BorderRadius.circular(20),
-        boxShadow: [BoxShadow(color: const Color(0xFF0B4DBA).withValues(alpha: 0.14), blurRadius: 18)],
+        boxShadow: [BoxShadow(color: const Color(0xFF8A5A12).withValues(alpha: 0.14), blurRadius: 18)],
       ),
       clipBehavior: Clip.antiAlias,
       child: Stack(children: [
-        // 강아지·고양이 (대표님 그림, 왼쪽·아래 가장자리는 파랑에 녹아들게 흐리게 잘라 둠)
+        // 강아지·고양이 (대표님 그림, 왼쪽·아래 가장자리는 노랑에 녹아들게 흐리게 잘라 둠)
         Positioned(
           right: 0,
           top: 0,
@@ -384,18 +384,18 @@ class PetTodayCard extends StatelessWidget {
                   alignment: Alignment.centerLeft,
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Text('${head ?? '오늘의 반려 생활'} · ${now.month}월 ${now.day}일 ${_wd[now.weekday - 1]}요일',
-                        maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 11.5, color: Color(0xE6FFFFFF), fontWeight: FontWeight.w500)),
+                        maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 11.5, color: Color(0xFF7A5A2E), fontWeight: FontWeight.w600)),
                     const SizedBox(height: 8),
                     FittedBox(
                       fit: BoxFit.scaleDown,
                       alignment: Alignment.centerLeft,
                       child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-                        Text(lead, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: Colors.white, letterSpacing: -0.8, height: 1.2)),
+                        Text(lead, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: kInk, letterSpacing: -0.8, height: 1.2)),
                         CustomPaint(
                           foregroundPainter: _Squiggle(),
                           child: Padding(
                             padding: const EdgeInsets.only(bottom: 5),
-                            child: Text(hot, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: Color(0xFFFFD84D), letterSpacing: -0.8, height: 1.2)),
+                            child: Text(hot, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: Color(0xFFE5503C), letterSpacing: -0.8, height: 1.2)),
                           ),
                         ),
                       ]),
@@ -403,11 +403,11 @@ class PetTodayCard extends StatelessWidget {
                     const SizedBox(height: 10),
                     Container(
                       padding: const EdgeInsets.fromLTRB(10, 5, 14, 5),
-                      decoration: BoxDecoration(border: Border.all(color: const Color(0xCCFFFFFF)), borderRadius: BorderRadius.circular(20), color: const Color(0x1AFFFFFF)),
+                      decoration: BoxDecoration(borderRadius: BorderRadius.circular(20), color: const Color(0xB3FFFFFF)),
                       child: Row(mainAxisSize: MainAxisSize.min, children: [
-                        const Icon(Icons.schedule_rounded, size: 13, color: Colors.white),
+                        const Icon(Icons.schedule_rounded, size: 13, color: kPoint),
                         const SizedBox(width: 5),
-                        Flexible(child: Text(pill, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 11.5, color: Colors.white, fontWeight: FontWeight.w600))),
+                        Flexible(child: Text(pill, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 11.5, color: kPoint, fontWeight: FontWeight.w700))),
                       ]),
                     ),
                   ]),
@@ -444,7 +444,7 @@ class _Stat extends StatelessWidget {
         borderRadius: BorderRadius.circular(12),
         child: Ink(
           padding: const EdgeInsets.fromLTRB(10, 9, 8, 9),
-          decoration: BoxDecoration(color: light ? const Color(0xFFF3F6FC) : Colors.white.withValues(alpha: 0.14), borderRadius: BorderRadius.circular(12)),
+          decoration: BoxDecoration(color: light ? const Color(0xFFFFF6DC) : Colors.white.withValues(alpha: 0.14), borderRadius: BorderRadius.circular(12)),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(label, maxLines: 1, style: TextStyle(fontSize: 10.5, color: light ? kSub : const Color(0xCCFFFFFF), fontWeight: FontWeight.w600)),
             const SizedBox(height: 3),
@@ -497,7 +497,7 @@ class _HeroStat extends StatelessWidget {
       );
 }
 
-// 강조 낱말 밑 노란 물결 밑줄
+// 강조 낱말 밑 흰 물결 밑줄
 class _Squiggle extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
@@ -510,7 +510,7 @@ class _Squiggle extends CustomPainter {
       p.quadraticBezierTo(x + step / 2, y + (i.isEven ? -3 : 3), x + step, y);
     }
     canvas.drawPath(p, Paint()
-      ..color = const Color(0xFFFFD84D)
+      ..color = const Color(0xFFFFFFFF)
       ..style = PaintingStyle.stroke
       ..strokeWidth = 2.2
       ..strokeCap = StrokeCap.round);
