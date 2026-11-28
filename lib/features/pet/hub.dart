@@ -12,6 +12,7 @@ import '../../core/theme.dart';
 import '../../core/ui.dart';
 import 'data.dart';
 import 'calc.dart';
+import 'castle.dart';
 import 'funeral.dart';
 import 'guide.dart';
 import 'lost.dart';
@@ -78,6 +79,36 @@ class _PetHubState extends State<PetHub> {
         if (mounted) setState(() {});
       });
 
+  // 멍냥캐슬 메인 (대표님 11-28): 업체 정보만 아이콘 줄, 나머지는 바로 쓰거나 설명이 보이는 카드
+  List<Widget> _castle(Complex c, String Function(PetKind) cnt) => [
+        KidHello(onChanged: () {
+          if (mounted) setState(() {});
+        }),
+        const SizedBox(height: 8),
+        PetTodayCard(walk: walk, onWalk: () => _go(PetWalkPage(complex: c)), onKids: () => _go(const PetKidsPage()), onGuide: () => _go(PetGuidePage(complex: c))),
+        const SizedBox(height: 14),
+        const ContestCard(),
+        const SizedBox(height: 24),
+        GuideToday(complex: c),
+        const SizedBox(height: 24),
+        PetTalkStrip(complex: c),
+        const SizedBox(height: 24),
+        PetVideoStrip(complex: c),
+        const SizedBox(height: 24),
+        ToolGrid(complex: c),
+        const SizedBox(height: 24),
+        const CastleHead('우리 동네', '업체'),
+        const SizedBox(height: 10),
+        ShopRow(count: cnt, onTap: (k) => _go(PetPlacesPage(complex: c, kind: k))),
+        const SizedBox(height: 10),
+        _EmergencyRow(night: petNightNow(DateTime.now()), nearNight: nearNight, nearHosp: nearHosp, loaded: loaded, onTap: () => _go(PetEmergencyPage(complex: c))),
+        for (final p in promos) ...[const SizedBox(height: 14), _Promo(p: p)],
+        const SizedBox(height: 24),
+        MemorialBand(onTap: () => _go(PetFuneralPage(complex: c))),
+        const SizedBox(height: 16),
+        Text('${c.name} 둘레 3km 기준 (드문 칸은 8km) · 소상공인 상가정보·인허가 자료', style: T.tiny),
+      ];
+
   @override
   Widget build(BuildContext context) {
     final c = widget.complex;
@@ -100,7 +131,7 @@ class _PetHubState extends State<PetHub> {
     ];
     final body = RefreshIndicator(
         onRefresh: _load,
-        child: ListView(padding: EdgeInsets.fromLTRB(kPad, widget.asHome ? 8 : 16, kPad, 30), children: [
+        child: ListView(padding: EdgeInsets.fromLTRB(kPad, widget.asHome ? 4 : 16, kPad, 30), children: widget.asHome ? _castle(c, cnt) : [
           PetTodayCard(
               walk: walk,
               onWalk: () => _go(PetWalkPage(complex: c)),

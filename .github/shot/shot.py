@@ -26,18 +26,16 @@ def run(b, tag, W, H, home=True):
         ctx.close()
         return
     pg.mouse.move(W / 2, H * 0.6)
-    pg.mouse.wheel(0, 700)
-    time.sleep(2)
-    pg.screenshot(path=f"{OUT}/{tag}_02_홈아래.png")
-    pg.mouse.wheel(0, 900)
-    time.sleep(2)
-    pg.screenshot(path=f"{OUT}/{tag}_03_홈끝.png")
+    for k, nm in enumerate(["홈2", "홈3", "홈4", "홈5"], start=2):
+        pg.mouse.wheel(0, H - 200)
+        time.sleep(2.5)
+        pg.screenshot(path=f"{OUT}/{tag}_{k:02d}_{nm}.png")
     # 하단 메뉴 다섯 칸을 차례로 (칸 가운데를 누름)
     cw = min(W, 100000) / 5
     for i, name in enumerate(TABS[1:], start=1):
         pg.mouse.click(cw * i + cw / 2, H - 33)
         time.sleep(5)
-        pg.screenshot(path=f"{OUT}/{tag}_{i + 3:02d}_{name.replace(' ', '')}.png")
+        pg.screenshot(path=f"{OUT}/{tag}_{i + 5:02d}_{name.replace(' ', '')}.png")
     ctx.close()
 
 
