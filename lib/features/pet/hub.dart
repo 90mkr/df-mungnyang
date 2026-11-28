@@ -13,6 +13,7 @@ import '../../core/ui.dart';
 import 'data.dart';
 import 'calc.dart';
 import 'castle.dart';
+import 'contest.dart';
 import 'funeral.dart';
 import 'guide.dart';
 import 'lost.dart';
@@ -87,7 +88,7 @@ class _PetHubState extends State<PetHub> {
         const SizedBox(height: 8),
         PetTodayCard(walk: walk, onWalk: () => _go(PetWalkPage(complex: c)), onKids: () => _go(const PetKidsPage()), onGuide: () => _go(PetGuidePage(complex: c))),
         const SizedBox(height: 14),
-        const ContestCard(),
+        ContestCard(complex: c),
         const SizedBox(height: 24),
         GuideToday(complex: c),
         const SizedBox(height: 24),

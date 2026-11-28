@@ -132,115 +132,7 @@ class KidHello extends StatelessWidget {
       );
 }
 
-// ───────── 3. 이달의 댕냥이 (컨테스트) ─────────
-// 아직 받기 전: 시상대 초대 화면 + 어떻게 겨루는지 안내 (사진 올리기·좋아요는 다음 단계)
-class ContestCard extends StatelessWidget {
-  const ContestCard({super.key});
-
-  void _rules(BuildContext context) => showSheet(
-        context,
-        (ctx) => Padding(
-          padding: const EdgeInsets.fromLTRB(kPad, 18, kPad, 18),
-          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            const MixTitle('이달의 댕냥이', '이렇게 뽑아요', size: 17),
-            const SizedBox(height: 12),
-            for (final t in const [
-              ('사진 한 장', '우리 아이 사진을 올리면 바로 참가예요'),
-              ('7일 동안', '올린 뒤 7일 동안 받은 좋아요로 겨뤄요. 늦게 올려도 공평해요'),
-              ('강아지·고양이 따로', '우리 구 순위와 전국 순위를 따로 뽑아요'),
-              ('명예의 전당', '1·2·3위는 배지를 받고 다음 달 첫 화면에 걸려요'),
-            ])
-              Padding(
-                padding: const EdgeInsets.only(bottom: 10),
-                child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  SizedBox(width: 104, child: Text(t.$1, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800, letterSpacing: -0.3))),
-                  Expanded(child: Text(t.$2, style: const TextStyle(fontSize: 13, color: kSub, height: 1.4))),
-                ]),
-              ),
-            const SizedBox(height: 4),
-            const Text('사진 올리기는 곧 열려요. 열리면 이 자리에서 바로 참가할 수 있어요.', style: T.small),
-            const SizedBox(height: 14),
-            Btn('알겠어요', primary: true, onTap: () => Navigator.pop(ctx)),
-          ]),
-        ),
-      );
-
-  @override
-  Widget build(BuildContext context) {
-    final m = DateTime.now().month;
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        borderRadius: BorderRadius.circular(20),
-        onTap: () => _rules(context),
-        child: Ink(
-          decoration: BoxDecoration(
-            gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFFFFF6DC), Color(0xFFFFE9B8)]),
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: const Color(0xFFF3DDA0)),
-          ),
-          padding: const EdgeInsets.fromLTRB(18, 16, 18, 14),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Row(children: [
-              Expanded(
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text('$m월 컨테스트', style: const TextStyle(fontSize: 11.5, color: Color(0xFF9A6B00), fontWeight: FontWeight.w700)),
-                  const SizedBox(height: 4),
-                  const Text.rich(TextSpan(children: [
-                    TextSpan(text: '이달의 ', style: TextStyle(fontWeight: FontWeight.w300)),
-                    TextSpan(text: '댕냥이', style: TextStyle(fontWeight: FontWeight.w800)),
-                  ]), style: TextStyle(fontSize: 22, letterSpacing: -0.8, height: 1.15, color: Color(0xFF3A2A00))),
-                  const SizedBox(height: 4),
-                  const Text('첫 주인공을 기다려요', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12.5, color: Color(0xFF7A5A10), fontWeight: FontWeight.w500)),
-                ]),
-              ),
-              // 시상대: 가운데 1위가 높게
-              const SizedBox(
-                width: 150,
-                height: 86,
-                child: Stack(clipBehavior: Clip.none, children: [
-                  Positioned(left: 0, bottom: 0, child: _Podium('2', 'c_wow', 30, 44)),
-                  Positioned(left: 50, bottom: 0, child: _Podium('1', 'd_party', 44, 54)),
-                  Positioned(left: 104, bottom: 0, child: _Podium('3', 'c_shy', 22, 42)),
-                ]),
-              ),
-            ]),
-            const SizedBox(height: 12),
-            Row(children: [
-              const Expanded(child: Text('강아지·고양이 따로 · 구·전국 순위', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11.5, color: Color(0xFF7A5A10)))),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
-                decoration: BoxDecoration(color: const Color(0xFF3A2A00), borderRadius: BorderRadius.circular(20)),
-                child: const Text('어떻게 뽑나요', style: TextStyle(fontSize: 12, color: Colors.white, fontWeight: FontWeight.w700)),
-              ),
-            ]),
-          ]),
-        ),
-      ),
-    );
-  }
-}
-
-class _Podium extends StatelessWidget {
-  final String rank, emo;
-  final double h, size;
-  const _Podium(this.rank, this.emo, this.h, this.size);
-  @override
-  Widget build(BuildContext context) => SizedBox(
-        width: 46,
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Emo(emo, size: size > 46 ? 46 : size),
-          Container(
-            height: h,
-            width: 46,
-            alignment: Alignment.topCenter,
-            padding: const EdgeInsets.only(top: 3),
-            decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.75), borderRadius: const BorderRadius.vertical(top: Radius.circular(8))),
-            child: Text(rank, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: Color(0xFF9A6B00))),
-          ),
-        ]),
-      );
-}
+// ───────── 3. 이달의 댕냥이 (콘테스트) → contest.dart ─────────
 
 // ───────── 4. 오늘의 가이드 ─────────
 // 우리 아이 종류·나이에 맞는 글: 첫 글은 제목 + 두 줄 설명, 아래 두 편은 제목만
@@ -316,7 +208,7 @@ class _GuideTodayState extends State<GuideToday> {
                     ]),
                   ),
                   const SizedBox(width: 10),
-                  Image.asset('assets/art/pet_guide.png', width: 54, height: 54, filterQuality: FilterQuality.medium),
+                  Image.asset('assets/art/pet_bowl.png', width: 58, height: 58, filterQuality: FilterQuality.medium),
                 ]),
               ),
             ),

@@ -39,6 +39,27 @@ def run(b, tag, W, H, home=True):
     ctx.close()
 
 
+def demo(b, tag, W, H):
+    """콘테스트 순위 화면 (보기 자료)"""
+    ctx = b.new_context(viewport={"width": W, "height": H}, device_scale_factor=2, locale="ko-KR")
+    ctx.add_init_script("localStorage.setItem('flutter.complex', %s);" % json.dumps(json.dumps(json.dumps(HOME, ensure_ascii=False))))
+    pg = ctx.new_page()
+    pg.on("console", lambda m: log.append(f"[{tag} 콘솔] {m.text}"[:300]) if m.type == "error" else None)
+    pg.goto(URL + "?demo=contest", wait_until="networkidle", timeout=90000)
+    time.sleep(11)
+    pg.screenshot(path=f"{OUT}/{tag}_20_콘테스트.png")
+    pg.mouse.click(W / 2, H * 0.36)  # 1위 사진 → 크게 보기
+    time.sleep(2.5)
+    pg.screenshot(path=f"{OUT}/{tag}_21_콘테스트_사진.png")
+    pg.keyboard.press("Escape")
+    pg.mouse.click(W / 2, 30)
+    time.sleep(1.5)
+    pg.mouse.click(W / 2, H - 40)  # 참가하기
+    time.sleep(3)
+    pg.screenshot(path=f"{OUT}/{tag}_22_콘테스트_참가.png")
+    ctx.close()
+
+
 with sync_playwright() as p:
     b = p.chromium.launch()
     for tag, W, H, home in (("phone", 390, 844, True), ("small", 360, 640, True), ("tablet", 1180, 820, True), ("first", 390, 844, False)):
@@ -46,6 +67,11 @@ with sync_playwright() as p:
             run(b, tag, W, H, home)
         except Exception as e:
             log.append(f"[{tag}] 오류: {e}")
+    for tag, W, H in (("phone", 390, 844), ("tablet", 1180, 820)):
+        try:
+            demo(b, tag, W, H)
+        except Exception as e:
+            log.append(f"[{tag} 콘테스트] 오류: {e}")
     b.close()
 open(f"{OUT}/log.txt", "w", encoding="utf-8").write("\n".join(log))
 print("\n".join(log))

@@ -81,9 +81,9 @@ class _ShellState extends State<Shell> {
   Widget _nav() {
     const items = [
       ('assets/nav/home.png', '홈'),
-      ('assets/art/pet_emo_d_lol.png', '소통방'),
+      ('assets/nav/talk.png', '소통방'),
       ('assets/nav/map.png', '지도'),
-      ('assets/art/pet_kids.png', '우리 아이'),
+      ('assets/nav/kids.png', '우리 아이'),
       ('assets/nav/me.png', '내 정보'),
     ];
     return Container(
