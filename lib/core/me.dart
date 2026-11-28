@@ -37,9 +37,9 @@ class MeTab extends StatelessWidget {
                         Expanded(
                           child: u == null
                               ? const Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                                  Text('로그인하면 우리 아이 기록이 저장돼요', style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600)),
+                                  Text('로그인하면 기록이 저장돼요', style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600)),
                                   SizedBox(height: 2),
-                                  Text('소통방 글쓰기도 로그인하면 돼요', style: T.small),
+                                  Text('우리 아이 수첩 · 소통방 글쓰기', style: T.small),
                                 ])
                               : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                                   Text(myName, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),

@@ -184,7 +184,7 @@ class DetailPage extends StatelessWidget {
   Widget build(BuildContext context) => Scaffold(
         backgroundColor: white ? Colors.white : kBg,
         appBar: AppBar(
-          titleSpacing: 0,
+          titleSpacing: Navigator.of(context).canPop() ? 0 : kPad, // 하단 메뉴에서 바로 여는 화면은 뒤로 가기가 없어 왼쪽 여백을 줌
           title: Row(children: [
             if (icon != null) ...[LineIcon(icon!, size: 24), const SizedBox(width: 8)],
             Flexible(child: Text(title, overflow: TextOverflow.ellipsis)),
