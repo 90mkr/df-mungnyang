@@ -86,7 +86,7 @@ class _PetTripPageState extends State<PetTripPage> {
           ),
         Padding(
           padding: const EdgeInsets.fromLTRB(kPad, 12, 0, 10),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Padding(
               padding: const EdgeInsets.only(right: kPad),
               child: _Seg(far: far, onChange: (v) {

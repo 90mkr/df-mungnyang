@@ -141,7 +141,7 @@ class _PetCalcPageState extends State<PetCalcPage> {
               padding: const EdgeInsets.fromLTRB(18, 18, 14, 16),
               child: IntrinsicHeight(
                 child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Expanded(child: _big('assets/art/pet_bowl.png', '하루 사료', grams <= 0 ? '-' : '${grams.round()}g', '약 ${need.round()}kcal · 두 번 나누면 ${(grams / 2).round()}g씩')),
+                  Expanded(child: _big('assets/art/pet_bowl.png', '하루 사료', grams <= 0 ? '-' : '${grams.round()}g', '약 ${need.round()}kcal\n두 번 나누면 ${(grams / 2).round()}g씩')),
                   Container(width: 1, margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 4), color: kLine),
                   Expanded(child: _big('assets/art/pet_water.png', '하루 물', water <= 0 ? '-' : '${water.round()}ml', '종이컵 약 ${(water / 180).toStringAsFixed(1)}잔')),
                 ]),
