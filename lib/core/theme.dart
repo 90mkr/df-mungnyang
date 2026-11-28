@@ -65,6 +65,15 @@ ThemeData dongneTheme() {
       centerTitle: false,
       titleTextStyle: TextStyle(fontFamily: 'Pretendard', fontSize: 17, fontWeight: FontWeight.w700, color: kInk, letterSpacing: -0.3),
     ),
+    // 달력 창: 분홍빛 기본색 대신 흰 바탕 + 브라운
+    datePickerTheme: const DatePickerThemeData(
+      backgroundColor: Colors.white,
+      surfaceTintColor: Colors.white,
+      headerBackgroundColor: Color(0xFFFFF3D6),
+      headerForegroundColor: kInk,
+      dividerColor: kLine,
+    ),
+    dialogTheme: const DialogThemeData(backgroundColor: Colors.white, surfaceTintColor: Colors.white),
     snackBarTheme: const SnackBarThemeData(behavior: SnackBarBehavior.floating, backgroundColor: kInk),
   );
 }

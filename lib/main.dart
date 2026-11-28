@@ -1,5 +1,6 @@
 // 멍냥캐슬 — 시작점
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 
 import 'core/nmap.dart';
 import 'core/remote.dart';
@@ -21,6 +22,10 @@ class CastleApp extends StatelessWidget {
         title: '$kAppName – 우리 아이와 함께하는 반려 생활',
         debugShowCheckedModeBanner: false,
         theme: dongneTheme(),
+        // 달력·시간 고르기 등 기본 창을 한국어로 (대표님 11-28)
+        locale: const Locale('ko', 'KR'),
+        supportedLocales: const [Locale('ko', 'KR')],
+        localizationsDelegates: GlobalMaterialLocalizations.delegates,
         // 휴대폰 글자 크기를 아주 크게 해 둔 분도 화면이 깨지지 않게 조금만 따라감
         builder: (context, child) {
           final mq = MediaQuery.of(context);
