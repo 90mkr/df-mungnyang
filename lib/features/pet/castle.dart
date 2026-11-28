@@ -273,9 +273,9 @@ class _ToolGridState extends State<ToolGrid> {
     final c = widget.complex;
     void go(Widget p) => _push(context, p).then((_) => _load());
     final cards = <_Tool>[
-      _Tool('food', '사료·물', '계산', '몸무게로 하루 양 계산', () => go(const PetCalcPage())),
+      _Tool('food', '사료·물', '계산', '몸무게로 하루 양 계산', () => go(const PetCalcPage()), art: 'pet_bowl'),
       _Tool('', '몸무게', '기록', weight.isEmpty ? '달마다 변화 보기' : weight, () => go(const PetCalcPage()), art: 'pet_kids', hot: weight.isNotEmpty),
-      _Tool('search', '실종·구조', '공고', '보호 중인 아이들', () => go(PetLostPage(complex: c))),
+      _Tool('search', '실종·구조', '공고', '보호 중인 아이들', () => go(PetLostPage(complex: c)), art: 'pet_search'),
       _Tool('', '같이', '갈 곳', trip.isEmpty ? '함께 가는 여행지·카페' : trip, () => go(PetTripPage(complex: c)), art: 'pet_trip', hot: trip.isNotEmpty),
     ];
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -364,10 +364,10 @@ class MemorialBand extends StatelessWidget {
         child: InkWell(
           borderRadius: BorderRadius.circular(kRadius),
           onTap: onTap,
-          child: const Padding(
-            padding: EdgeInsets.fromLTRB(16, 14, 12, 14),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 14, 12, 14),
             child: Row(children: [
-              LineIcon('flower', size: 30, line: Color(0xFF6B6257), fill: Color(0xFFE6DFD3)),
+              Image.asset('assets/art/pet_flower.png', width: 36, height: 36, filterQuality: FilterQuality.medium),
               SizedBox(width: 12),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
