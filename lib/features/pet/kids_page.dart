@@ -9,6 +9,9 @@ import '../../core/theme.dart';
 import '../../core/ui.dart';
 import 'deco.dart';
 import 'diary.dart';
+import 'family.dart';
+import '../../core/fb.dart';
+import '../../core/me.dart' show openLogin;
 import 'kids.dart';
 
 class PetKidsPage extends StatefulWidget {
@@ -43,6 +46,32 @@ class _PetKidsPageState extends State<PetKidsPage> {
     if (mounted) setState(() {});
   }
 
+  Future<void> _join() async {
+    await fbReady();
+    if (me == null) {
+      if (!mounted) return;
+      toast(context, '먼저 로그인해 주세요');
+      await openLogin(context);
+      if (me == null || !mounted) return;
+    }
+    final c = TextEditingController();
+    final code = await showDialog<String>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: const Text('초대 코드', style: TextStyle(fontSize: 16.5, fontWeight: FontWeight.w800)),
+        content: TextField(controller: c, autofocus: true, maxLength: 6, textCapitalization: TextCapitalization.characters, decoration: inputDeco('여섯 글자')),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('취소', style: TextStyle(color: kSub))),
+          TextButton(onPressed: () => Navigator.pop(ctx, c.text.trim()), child: const Text('들어가기', style: TextStyle(fontWeight: FontWeight.w800))),
+        ],
+      ),
+    );
+    if (code == null || code.isEmpty) return;
+    final err = await famJoin(code);
+    if (mounted) toast(context, err ?? '가족 아이를 수첩에 넣었어요');
+  }
+
   // 화면 확인용 보기 아이 (주소 뒤 ?demo=diary — 저장하지 않음)
   static final _demoKid = Kid(id: 1, name: '초코', kind: '강아지', breed: '말티즈', birth: DateTime(2023, 5, 3), weight: 5.2, hosp: '송도 ○○동물병원', hospTel: '032-000-0000', cares: [
     Care('heart', DateTime.now().subtract(const Duration(days: 30)), 30),
@@ -60,15 +89,15 @@ class _PetKidsPageState extends State<PetKidsPage> {
             icon: 'book',
             white: false,
             actions: [TextButton(onPressed: () => _edit(), child: const Text('아이 등록', style: TextStyle(fontWeight: FontWeight.w700)))],
-            body: list.isEmpty ? _Empty(onAdd: () => _edit()) : PetDiary(key: ValueKey(list.map((k) => k.id).join(',')), list: list, onEdit: (k) => _edit(k)),
+            body: list.isEmpty ? _Empty(onAdd: () => _edit(), onJoin: _join) : PetDiary(key: ValueKey(list.map((k) => k.id).join(',')), list: list, onEdit: (k) => _edit(k)),
           );
         },
       );
 }
 
 class _Empty extends StatelessWidget {
-  final VoidCallback onAdd;
-  const _Empty({required this.onAdd});
+  final VoidCallback onAdd, onJoin;
+  const _Empty({required this.onAdd, required this.onJoin});
   @override
   Widget build(BuildContext context) => LayoutBuilder(builder: (ctx, box) {
         final w = box.maxWidth;
@@ -97,6 +126,8 @@ class _Empty extends StatelessWidget {
                 const Text('심장사상충·구충·접종 날짜를 기억해 두었다가\n때가 되면 알려 드려요', style: TextStyle(fontSize: 13.5, color: kSub, height: 1.5), textAlign: TextAlign.center),
                 const SizedBox(height: 26),
                 ConstrainedBox(constraints: const BoxConstraints(maxWidth: 320), child: RoundBtn('아이 등록하기', icon: Icons.pets, onTap: onAdd)),
+                const SizedBox(height: 6),
+                TextButton(onPressed: onJoin, child: const Text('가족이 준 초대 코드로 들어가기 ›', style: TextStyle(fontSize: 13, color: Color(0xFF8A4A1E), fontWeight: FontWeight.w600))),
               ]),
             ),
           ),

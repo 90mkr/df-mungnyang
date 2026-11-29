@@ -3,6 +3,7 @@
 //   일정(주간 달력·그날 챙길 것·할 일) · 메모(붙임쪽지) · 건강(몸무게·병원) · 관리(접종·구충 D-day) · 사진(한 장) · 기록(한 일)
 // 아이 자료·챙길 것은 kids.dart 그대로, 다이어리만의 것(할 일·메모·기록)은 휴대폰 기억 칸 'pet.diary',
 // 사진은 아이마다 'pet.kidphoto.<번호>' (작게 줄인 한 장 — 대표님 11-26: 수첩 사진은 증명사진처럼 한 장만)
+import 'dart:async';
 import 'dart:convert';
 import 'dart:math' as math;
 import 'dart:typed_data';
@@ -13,10 +14,14 @@ import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../../core/data.dart';
+import '../../core/fb.dart';
+import '../../core/me.dart' show openLogin;
+import '../../core/notify.dart';
 import '../../core/theme.dart';
 import '../../core/ui.dart';
-import 'calc.dart' show loadWeights, saveWeights, WeightChart;
+import 'calc.dart' show loadWeights, saveWeights, WeightChart, PetCalcPage, rer, lifeFactor, Life;
 import 'deco.dart';
+import 'family.dart';
 import 'kids.dart';
 
 const _leather = Color(0xFFB9723D);
@@ -35,6 +40,7 @@ class DiaryData {
   Map<String, List<List<dynamic>>> todo = {}; // 날짜 → [[할 일, 했나(0·1)], …]
   List<(DateTime, String)> memo = []; // 최근이 앞
   List<(DateTime, int, String)> log = []; // (날짜, 아이 번호, 한 일) 최근이 앞
+  Map<String, List<List<dynamic>>> rec = {}; // 날짜 → [[아이 번호, 종류, '시:분', 덧붙임], …] 데일리 기록 (밥·간식·물·배변·산책)
 
   static Future<DiaryData> load() async {
     final d = DiaryData();
@@ -43,6 +49,9 @@ class DiaryData {
       if (j is Map) {
         (j['todo'] as Map?)?.forEach((k, v) {
           if (v is List) d.todo['$k'] = [for (final e in v) if (e is List && e.length >= 2) ['${e[0]}', e[1] == 1 ? 1 : 0]];
+        });
+        (j['rec'] as Map?)?.forEach((k, v) {
+          if (v is List) d.rec['$k'] = [for (final e in v) if (e is List && e.length >= 3) [(e[0] as num).toInt(), '${e[1]}', '${e[2]}', e.length > 3 ? '${e[3]}' : '']];
         });
         for (final e in (j['memo'] as List? ?? const [])) {
           final t = e is List && e.length >= 2 ? DateTime.tryParse('${e[0]}') : null;
@@ -61,6 +70,7 @@ class DiaryData {
       'pet.diary',
       jsonEncode({
         'todo': todo,
+        'rec': {for (final k in (rec.keys.toList()..sort()).reversed.take(120)) k: rec[k]},
         'memo': [for (final m in memo.take(100)) [_key(m.$1), m.$2]],
         'log': [for (final l in log.take(300)) [_key(l.$1), l.$2, l.$3]],
       }));
@@ -167,6 +177,131 @@ class _PetDiaryState extends State<PetDiary> {
 
   Kid get kid => widget.list[kidAt.clamp(0, widget.list.length - 1)];
 
+  // 가족 공유
+  FamLink? fam;
+  List<FamEvent> famEv = const [];
+  StreamSubscription<List<FamEvent>>? _sub;
+  final _seen = <String>{};
+  bool _firstSnap = true;
+
+  String _recName(String type) => _recKinds.firstWhere((k) => k.$1 == type, orElse: () => _recKinds.first).$2;
+
+  Future<void> _watch() async {
+    await _sub?.cancel();
+    _sub = null;
+    _seen.clear();
+    _firstSnap = true;
+    final l = diaryDemo ? null : await famOf(kid.id);
+    if (!mounted) return;
+    setState(() {
+      fam = l;
+      famEv = const [];
+    });
+    if (l == null || me == null || !await fbReady()) return;
+    _sub = famWatch(l).listen((ev) {
+      if (!mounted) return;
+      final fresh = [for (final e in ev) if (!_seen.contains(e.id) && !e.mine) e];
+      _seen.addAll(ev.map((e) => e.id));
+      if (!_firstSnap && fresh.isNotEmpty) {
+        final e = fresh.first;
+        final msg = '${e.name}님이 ${kid.name} ${_recName(e.type)} 기록을 남겼어요';
+        toast(context, msg);
+        scheduleNote(790000 + kid.id % 1000, DateTime.now().add(const Duration(seconds: 2)), '${kid.name} · ${_recName(e.type)}', msg);
+      }
+      _firstSnap = false;
+      setState(() => famEv = ev);
+    }, onError: (_) {});
+  }
+
+  @override
+  void dispose() {
+    _sub?.cancel();
+    super.dispose();
+  }
+
+  Future<void> _joinByCode() async {
+    final c = await _ask('초대 코드', '여섯 글자');
+    if (c == null || c.isEmpty) return;
+    final err = await famJoin(c);
+    if (mounted) toast(context, err ?? '가족 아이를 수첩에 넣었어요');
+  }
+
+  Future<void> _family() async {
+    if (me == null) {
+      toast(context, '가족과 함께 보려면 먼저 로그인해 주세요');
+      await openLogin(context);
+      if (me == null || !mounted) return;
+    }
+    await showSheet<void>(
+        context,
+        (ctx) => StatefulBuilder(builder: (ctx, set) {
+              final l = fam;
+              final others = [for (final e in famEv) if (!e.mine) e];
+              return Padding(
+                padding: const EdgeInsets.fromLTRB(kPad, 8, kPad, 18),
+                child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                  const MixTitle('가족과', '함께 보기', size: 16),
+                  const SizedBox(height: 4),
+                  Text('초대 코드를 가족에게 알려 주면 ${kid.name}의 밥·물·산책 기록을 서로 볼 수 있어요.', style: T.small),
+                  const SizedBox(height: 14),
+                  if (l == null)
+                    RoundBtn('초대 코드 만들기', h: 48, onTap: () async {
+                      final r = await famCreate(kid);
+                      if (r.$1 == null) {
+                        if (ctx.mounted) toast(ctx, r.$2 ?? '만들지 못했어요');
+                        return;
+                      }
+                      await _watch();
+                      if (ctx.mounted) set(() {});
+                    })
+                  else ...[
+                    Container(
+                      padding: const EdgeInsets.fromLTRB(16, 12, 8, 12),
+                      decoration: BoxDecoration(color: const Color(0xFFFFF4DC), borderRadius: BorderRadius.circular(16)),
+                      child: Row(children: [
+                        const Text('초대 코드', style: T.small),
+                        const SizedBox(width: 12),
+                        Expanded(child: Text(l.code, style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w800, letterSpacing: 3, color: _brown))),
+                        TextButton(
+                            onPressed: () {
+                              Clipboard.setData(ClipboardData(text: l.code));
+                              toast(ctx, '초대 코드를 복사했어요');
+                            },
+                            child: const Text('복사', style: TextStyle(fontWeight: FontWeight.w800, color: Color(0xFF8A4A1E)))),
+                      ]),
+                    ),
+                    const SizedBox(height: 8),
+                    const Text('가족은 멍냥캐슬에 로그인한 뒤 「우리 아이」에서\n「초대 코드로 들어가기」에 이 코드를 적으면 돼요.', style: T.tiny),
+                    if (others.isNotEmpty) ...[
+                      const SizedBox(height: 12),
+                      for (final e in others.take(5))
+                        Padding(padding: const EdgeInsets.symmetric(vertical: 3), child: Text('${e.day.substring(5).replaceAll('-', '. ')}. ${e.time}  ${e.name} · ${_recName(e.type)}${e.extra.isEmpty ? '' : ' ${e.extra}'}', style: const TextStyle(fontSize: 12.5, color: _brown))),
+                    ],
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: TextButton(
+                          onPressed: () async {
+                            await famLeave(kid.id);
+                            await _watch();
+                            if (ctx.mounted) Navigator.pop(ctx);
+                          },
+                          child: const Text('함께 보기 그만하기', style: TextStyle(fontSize: 12, color: kMute))),
+                    ),
+                  ],
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: TextButton(
+                        onPressed: () {
+                          Navigator.pop(ctx);
+                          _joinByCode();
+                        },
+                        child: const Text('초대 코드로 가족 아이 들어가기 ›', style: TextStyle(fontSize: 12.5, color: Color(0xFF8A4A1E), fontWeight: FontWeight.w600))),
+                  ),
+                ]),
+              );
+            }));
+  }
+
   @override
   void initState() {
     super.initState();
@@ -192,6 +327,7 @@ class _PetDiaryState extends State<PetDiary> {
         data = d;
         weights = w;
       });
+      _watch();
     }
   }
 
@@ -390,7 +526,10 @@ class _PetDiaryState extends State<PetDiary> {
             scrollDirection: Axis.horizontal,
             child: Row(children: [
               for (var i = 0; i < widget.list.length; i++) ...[
-                FaceChip(widget.list[i].name, img: widget.list[i].kind == '고양이' ? 'assets/art/pet_face_cat.png' : 'assets/icons/pet.png', on: kidAt == i, onTap: () => setState(() => kidAt = i)),
+                FaceChip(widget.list[i].name, img: widget.list[i].kind == '고양이' ? 'assets/art/pet_face_cat.png' : 'assets/icons/pet.png', on: kidAt == i, onTap: () {
+                  setState(() => kidAt = i);
+                  _watch();
+                }),
                 const SizedBox(width: 6),
               ],
             ]),
@@ -440,7 +579,7 @@ class _PetDiaryState extends State<PetDiary> {
             Expanded(child: Builder(builder: (_) {
               final d = start.add(Duration(days: i));
               final on = d == day;
-              final mark = _dueOn(d).isNotEmpty || (data.todo[_key(d)]?.isNotEmpty ?? false);
+              final mark = _dueOn(d).isNotEmpty || (data.todo[_key(d)]?.isNotEmpty ?? false) || (data.rec[_key(d)]?.any((e) => e[0] == kid.id) ?? false);
               final col = i == 0 ? const Color(0xFFD9502E) : (i == 6 ? const Color(0xFF3A4FB8) : _brown);
               return GestureDetector(
                 behavior: HitTestBehavior.opaque,
@@ -474,6 +613,8 @@ class _PetDiaryState extends State<PetDiary> {
         Image.asset('assets/art/pet_sky.png', width: 36, filterQuality: FilterQuality.medium),
       ]),
       const SizedBox(height: 10),
+      _daily(),
+      const SizedBox(height: 12),
       Container(
         decoration: BoxDecoration(color: const Color(0xFFFFFBF2), borderRadius: BorderRadius.circular(20), border: Border.all(color: const Color(0xFFEBDCC2))),
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
@@ -507,6 +648,166 @@ class _PetDiaryState extends State<PetDiary> {
         ),
       ]),
     ]);
+  }
+
+  // ───── 데일리 기록: 밥·간식·물·배변·산책 원터치 (대표님 11-29 1차) ─────
+  static const _recKinds = [
+    ('meal', '밥', 'assets/art/pet_bowl.png', null),
+    ('snack', '간식', null, Icons.cookie_outlined),
+    ('water', '물', 'assets/art/pet_water.png', null),
+    ('poop', '배변', null, Icons.grass_rounded),
+    ('walk', '산책', null, Icons.directions_walk_rounded),
+  ];
+  static const _poopColors = ['갈색', '짙은 갈색', '노란빛', '초록빛', '붉은빛', '검은빛', '흰빛'];
+  static const _poopShapes = ['단단함', '보통', '무름', '묽음'];
+
+  List<List<dynamic>> _recOf(DateTime d) => [
+        for (final e in data.rec[_key(d)] ?? const <List<dynamic>>[])
+          if (e[0] == kid.id) e,
+        for (final e in famEv)
+          if (!e.mine && e.day == _key(d)) [kid.id, e.type, e.time, e.extra, e.name], // 가족이 남긴 기록
+      ];
+
+  Future<void> _addRec(String type) async {
+    var extra = '';
+    if (type == 'poop') {
+      String? col, shape;
+      final ok = await showSheet<bool>(
+          context,
+          (ctx) => StatefulBuilder(
+              builder: (ctx, set) => Padding(
+                    padding: const EdgeInsets.fromLTRB(kPad, 8, kPad, 20),
+                    child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      const MixTitle('배변', '기록', size: 16),
+                      const SizedBox(height: 4),
+                      const Text('색과 모양만 적어 두는 칸이에요. 병원에 갈 때 보여 주면 도움이 돼요.', style: T.small),
+                      const SizedBox(height: 14),
+                      const IconLabel(Icons.palette_outlined, '색'),
+                      Wrap(spacing: 8, runSpacing: 8, children: [for (final c in _poopColors) FaceChip(c, on: col == c, onTap: () => set(() => col = c))]),
+                      const SizedBox(height: 14),
+                      const IconLabel(Icons.category_outlined, '모양'),
+                      Wrap(spacing: 8, runSpacing: 8, children: [for (final c in _poopShapes) FaceChip(c, on: shape == c, onTap: () => set(() => shape = c))]),
+                      const SizedBox(height: 20),
+                      RoundBtn('기록하기', onTap: () => Navigator.pop(ctx, true)),
+                    ]),
+                  )));
+      if (ok != true) return;
+      extra = [if (col != null) col!, if (shape != null) shape!].join('·');
+    }
+    final now = DateTime.now();
+    final t = day == _day(now) ? '${now.hour.toString().padLeft(2, '0')}:${now.minute.toString().padLeft(2, '0')}' : '';
+    setState(() => (data.rec[_key(day)] ??= []).add([kid.id, type, t, extra]));
+    if (!diaryDemo) await data.save();
+    final l = fam;
+    if (l != null && !diaryDemo) famPost(l, type, _key(day), t, extra); // 가족에게도 알림
+  }
+
+  Future<void> _undoRec(String type) async {
+    final l = data.rec[_key(day)];
+    if (l == null) return;
+    final i = l.lastIndexWhere((e) => e[0] == kid.id && e[1] == type);
+    if (i < 0) return;
+    setState(() => l.removeAt(i));
+    if (!diaryDemo) await data.save();
+    if (mounted) toast(context, '마지막 기록 하나를 지웠어요');
+  }
+
+  Widget _daily() {
+    final recs = _recOf(day);
+    int n(String t) => recs.where((e) => e[1] == t).length;
+    final cat = kid.kind == '고양이';
+    final w = kid.weight;
+    final young = kid.birth != null && DateTime.now().difference(kid.birth!).inDays < 365;
+    final kcal = w > 0 ? rer(w) * lifeFactor(young ? Life.puppy : Life.neutered, cat) : 0.0;
+    return Container(
+      decoration: BoxDecoration(color: const Color(0xFFFFF4DC), borderRadius: BorderRadius.circular(20)),
+      padding: const EdgeInsets.fromLTRB(6, 12, 6, 10),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Row(children: [
+          for (final k in _recKinds)
+            Expanded(
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: () => _addRec(k.$1),
+                onLongPress: () => _undoRec(k.$1),
+                child: Column(children: [
+                  Stack(clipBehavior: Clip.none, children: [
+                    Container(
+                      width: 46,
+                      height: 46,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(15), boxShadow: kShadow, border: n(k.$1) > 0 ? Border.all(color: const Color(0xFFFFB932)) : null),
+                      child: k.$3 != null ? Image.asset(k.$3!, width: 30, height: 30, filterQuality: FilterQuality.medium) : Icon(k.$4, size: 25, color: kGold),
+                    ),
+                    if (n(k.$1) > 0)
+                      Positioned(
+                        right: -5,
+                        top: -5,
+                        child: Container(
+                          constraints: const BoxConstraints(minWidth: 19),
+                          height: 19,
+                          padding: const EdgeInsets.symmetric(horizontal: 5),
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(color: const Color(0xFF7A3F1C), borderRadius: BorderRadius.circular(10)),
+                          child: Text('${n(k.$1)}', style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: Colors.white)),
+                        ),
+                      ),
+                  ]),
+                  const SizedBox(height: 5),
+                  Text(k.$2, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: _brown, letterSpacing: -0.3)),
+                ]),
+              ),
+            ),
+        ]),
+        if (recs.isNotEmpty) ...[
+          const SizedBox(height: 10),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8),
+            child: Wrap(spacing: 6, runSpacing: 6, children: [
+              for (final e in recs)
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
+                  decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(11)),
+                  child: Text([e.length > 4 ? '${e[4]}' : null, '${e[2]}'.isEmpty ? null : '${e[2]}', _recKinds.firstWhere((k) => k.$1 == e[1], orElse: () => _recKinds.first).$2, '${e[3]}'.isEmpty ? null : '${e[3]}'].whereType<String>().join(' '),
+                      style: const TextStyle(fontSize: 11.5, color: _brown, letterSpacing: -0.2)),
+                ),
+            ]),
+          ),
+        ],
+        const SizedBox(height: 9),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 8),
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const PetCalcPage())),
+            child: Row(children: [
+              Expanded(
+                child: Text(
+                    w > 0 && kid.kind != '그 밖' ? '하루 대략 · 사료 ${(kcal / 370 * 100).round()}g · 물 ${(w * (cat ? 50 : 55)).round()}ml' : '누르면 한 번 기록 · 길게 누르면 하나 지워요',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontSize: 11.5, color: kSub, letterSpacing: -0.2)),
+              ),
+              const Text('계산기 ›', style: TextStyle(fontSize: 11.5, color: Color(0xFF8A4A1E), fontWeight: FontWeight.w700)),
+            ]),
+          ),
+        ),
+        Container(height: 1, margin: const EdgeInsets.fromLTRB(8, 9, 8, 0), color: const Color(0xFFF3E1BC)),
+        GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: _family,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(8, 9, 8, 0),
+            child: Row(children: [
+              const Icon(Icons.group_outlined, size: 17, color: kGold),
+              const SizedBox(width: 6),
+              Expanded(child: Text(fam == null ? '가족과 함께 보기' : '가족과 함께 보는 중 · 코드 ${fam!.code}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, color: _brown, fontWeight: FontWeight.w600, letterSpacing: -0.2))),
+              const Icon(Icons.chevron_right_rounded, size: 18, color: kGold),
+            ]),
+          ),
+        ),
+      ]),
+    );
   }
 
   Widget _check(String text, bool done, IconData icon, VoidCallback onTap, {VoidCallback? onLong, String? sub}) => InkWell(
@@ -671,7 +972,91 @@ class _PetDiaryState extends State<PetDiary> {
         ),
       const SizedBox(height: 12),
       const Text('날짜가 다가오면 사흘 전과 당일 아침 9시에 알려 드려요.\n휴대폰을 바꿔도 로그인하면 그대로 돌아와요.', style: T.tiny),
+      if (_plan0().isNotEmpty) ...[const SizedBox(height: 16), _autoPlan()],
     ]);
+  }
+
+  // 생일·종류로 본 일반적인 접종 일정 (병원마다 다를 수 있음 — 안내 문구 꼭 표시)
+  List<(String id, String name, DateTime at, int every)> _plan0() {
+    final b = kid.birth;
+    if (b == null || kid.kind == '그 밖') return const [];
+    final cat = kid.kind == '고양이';
+    DateTime wk(int w) => _day(b.add(Duration(days: w * 7)));
+    final today = _day(DateTime.now());
+    final out = <(String, String, DateTime, int)>[];
+    final doses = cat ? [8, 11, 14] : [6, 9, 12, 15];
+    final lastDose = wk(doses.last);
+    if (!today.isAfter(lastDose)) {
+      for (var i = 0; i < doses.length; i++) {
+        out.add(('vacc', '종합 백신 ${i + 1}차', wk(doses[i]), 21));
+      }
+    } else {
+      var n = lastDose.add(const Duration(days: 365));
+      while (n.isBefore(today)) {
+        n = n.add(const Duration(days: 365));
+      }
+      out.add(('vacc', '종합 백신 추가 접종', n, 365));
+    }
+    final rab = wk(14);
+    if (!cat) {
+      var r = rab;
+      while (r.isBefore(today)) {
+        r = r.add(const Duration(days: 365));
+      }
+      out.add(('rabies', r == rab ? '광견병 접종' : '광견병 추가 접종', r, 365));
+    }
+    final heart = wk(8);
+    out.add(('heart', '심장사상충 예방 (매달)', heart.isBefore(today) ? today : heart, 30));
+    out.sort((a, b) => a.$3.compareTo(b.$3));
+    return out;
+  }
+
+  Future<void> _applyPlan() async {
+    final today = _day(DateTime.now());
+    var added = 0;
+    for (final id in ['vacc', 'rabies', 'heart']) {
+      if (kid.cares.any((c) => c.id == id)) continue; // 이미 직접 적어 둔 것은 건드리지 않음
+      final next = _plan0().where((p) => p.$1 == id && !p.$3.isBefore(today)).firstOrNull;
+      if (next == null) continue;
+      kid.cares.add(Care(id, next.$3.subtract(Duration(days: next.$4)), next.$4));
+      added++;
+    }
+    setState(() {});
+    if (!diaryDemo) await saveKids(kids.value);
+    if (mounted) toast(context, added == 0 ? '이미 모두 알림에 들어 있어요' : '$added가지를 알림에 넣었어요. 날짜는 언제든 고칠 수 있어요');
+  }
+
+  Widget _autoPlan() {
+    final today = _day(DateTime.now());
+    final plan = _plan0();
+    final all = ['vacc', 'rabies', 'heart'].where((id) => plan.any((p) => p.$1 == id)).every((id) => kid.cares.any((c) => c.id == id));
+    return Container(
+      padding: const EdgeInsets.fromLTRB(14, 14, 14, 12),
+      decoration: BoxDecoration(color: const Color(0xFFFFF4DC), borderRadius: BorderRadius.circular(20)),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        const Row(children: [
+          Icon(Icons.cake_outlined, size: 20, color: kGold),
+          SizedBox(width: 7),
+          Text('생일로 본 접종 일정', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: _brown, letterSpacing: -0.4)),
+        ]),
+        const SizedBox(height: 8),
+        for (final p in plan)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 4),
+            child: Row(children: [
+              SizedBox(width: 78, child: Text('${p.$3.year % 100}. ${p.$3.month}. ${p.$3.day}.', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: p.$3.isBefore(today) ? kMute : _brown))),
+              Expanded(child: Text(p.$2, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13, color: p.$3.isBefore(today) ? kMute : _brown, letterSpacing: -0.3))),
+              Text(p.$3.isBefore(today) ? '지남' : _dday(dayDiff(p.$3, today)), style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: p.$3.isBefore(today) ? kMute : const Color(0xFF8A4A1E))),
+            ]),
+          ),
+        const SizedBox(height: 8),
+        const Text('일반적인 기준으로 계산한 날짜예요.\n실제 일정은 다니는 병원과 상의해 주세요.', style: TextStyle(fontSize: 11, color: kSub, height: 1.45)),
+        if (!all) ...[
+          const SizedBox(height: 10),
+          RoundBtn('이 일정으로 알림 받기', h: 44, onTap: _applyPlan),
+        ],
+      ]),
+    );
   }
 
   String _dday(int n) => n == 0 ? '오늘' : (n > 0 ? 'D-$n' : '${-n}일 지남');
