@@ -161,7 +161,7 @@ class DiaryFrame extends StatelessWidget {
                         painter: _PaperEdge(),
                         child: ClipRRect(
                           borderRadius: BorderRadius.circular(22),
-                          child: SingleChildScrollView(padding: EdgeInsets.fromLTRB(bleed ? 62 : 40, 18, 32, fab != null ? 84 : 26), child: child),
+                          child: SingleChildScrollView(padding: EdgeInsets.fromLTRB(bleed ? 52 : 28, 18, 32, fab != null ? 84 : 26), child: child),
                         ),
                       ),
                     ),
