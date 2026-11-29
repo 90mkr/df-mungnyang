@@ -477,10 +477,10 @@ class _PetDiaryState extends State<PetDiary> {
       ),
       const SizedBox(height: 20),
       Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
-        Expanded(flex: 11, child: Transform.rotate(angle: -0.06, child: _polaroid(onTap: () => setState(() => tab = 4)))),
+        Expanded(flex: 9, child: Transform.rotate(angle: -0.06, child: _polaroid(onTap: () => setState(() => tab = 4)))),
         const SizedBox(width: 10),
         Expanded(
-          flex: 10,
+          flex: 11,
           child: Transform.rotate(
             angle: 0.035,
             child: GestureDetector(
@@ -701,11 +701,11 @@ class _PetDiaryState extends State<PetDiary> {
   }
 
   Widget _sticky(String text, {int lines = 6, String? date}) => Container(
-        padding: const EdgeInsets.fromLTRB(13, 12, 12, 14),
+        padding: const EdgeInsets.fromLTRB(12, 12, 10, 14),
         decoration: BoxDecoration(color: const Color(0xFFFFF3C2), borderRadius: const BorderRadius.only(topLeft: Radius.circular(3), topRight: Radius.circular(3), bottomLeft: Radius.circular(3), bottomRight: Radius.circular(18)), boxShadow: [BoxShadow(color: const Color(0xFF603818).withValues(alpha: 0.14), blurRadius: 7)]),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
           if (date != null) Padding(padding: const EdgeInsets.only(bottom: 4), child: Text(date, style: const TextStyle(fontSize: 11, color: Color(0xFFB8742A), fontWeight: FontWeight.w700))),
-          Text(text, maxLines: lines, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13.5, height: 1.5, color: _brown, letterSpacing: -0.3)),
+          Text(text, maxLines: lines, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, height: 1.5, color: _brown, letterSpacing: -0.3)),
           const SizedBox(height: 6),
           const Row(children: [Icon(Icons.pets, size: 13, color: Color(0xFFD9A54A)), SizedBox(width: 4), Icon(Icons.favorite_rounded, size: 13, color: Color(0xFFFFC43D))]),
         ]),

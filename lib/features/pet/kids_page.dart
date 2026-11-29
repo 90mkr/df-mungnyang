@@ -261,7 +261,7 @@ class _KidFormState extends State<_KidForm> {
             ),
             const Padding(
               padding: EdgeInsets.fromLTRB(8, 5, 8, 12),
-              child: Text('주기는 일반적인 기준이에요. 병원에서 다르게 말하면 바꿔 주세요.', style: T.tiny),
+              child: Text('주기는 일반적인 기준이에요.\n병원에서 다르게 말하면 바꿔 주세요.', style: T.tiny),
             ),
             Container(
               decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16), boxShadow: kShadow),
