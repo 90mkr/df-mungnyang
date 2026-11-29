@@ -263,8 +263,8 @@ class _PetDiaryState extends State<PetDiary> {
       ) ??
       false;
 
-  Future<String?> _ask(String title, String hint, {bool number = false, int lines = 1}) {
-    final c = TextEditingController();
+  Future<String?> _ask(String title, String hint, {bool number = false, int lines = 1, String init = ''}) {
+    final c = TextEditingController(text: init);
     return showDialog<String>(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -309,7 +309,36 @@ class _PetDiaryState extends State<PetDiary> {
     l.add((today, v));
     weights[kid.id] = l;
     kid.weight = v;
+    _dropWeightLog(today);
     data.addLog(kid.id, '몸무게 ${v}kg');
+    setState(() {});
+    if (diaryDemo) return;
+    await saveWeights(weights);
+    await saveKids(kids.value);
+    await data.save();
+  }
+
+  void _dropWeightLog(DateTime d) => data.log.removeWhere((e) => e.$2 == kid.id && e.$1 == d && e.$3.startsWith('몸무게 '));
+
+  // 대표님 11-29: 잘못 적은 몸무게를 고치거나 지울 수 있게 (건강 장의 「적은 기록」 줄)
+  Future<void> _fixWeight((DateTime, double) rec, {required bool remove}) async {
+    final l = List.of(weights[kid.id] ?? const <(DateTime, double)>[]);
+    final i = l.indexOf(rec);
+    if (i < 0) return;
+    if (remove) {
+      if (!await _sure('이 몸무게 기록을 지울까요?', '${_md(rec.$1)} · ${rec.$2}kg')) return;
+      l.removeAt(i);
+      _dropWeightLog(rec.$1);
+    } else {
+      final t = await _ask('${_md(rec.$1)} 몸무게 (kg)', '예: 4.2', number: true, init: '${rec.$2}');
+      final v = double.tryParse(t ?? '');
+      if (v == null || v <= 0 || v > 120 || v == rec.$2) return;
+      l[i] = (rec.$1, v);
+      final j = data.log.indexWhere((e) => e.$2 == kid.id && e.$1 == rec.$1 && e.$3.startsWith('몸무게 '));
+      if (j >= 0) data.log[j] = (rec.$1, kid.id, '몸무게 ${v}kg');
+    }
+    weights[kid.id] = l;
+    if (l.isNotEmpty) kid.weight = l.last.$2;
     setState(() {});
     if (diaryDemo) return;
     await saveWeights(weights);
@@ -404,6 +433,12 @@ class _PetDiaryState extends State<PetDiary> {
           const SizedBox(width: 6),
           Flexible(child: Padding(padding: const EdgeInsets.only(bottom: 2), child: Text(b, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, color: kSub, letterSpacing: -0.3)))),
         ]),
+      );
+
+  Widget _mini(String t, VoidCallback onTap) => InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(8),
+        child: Padding(padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 9), child: Text(t, style: const TextStyle(fontSize: 12.5, color: Color(0xFF8A4A1E), fontWeight: FontWeight.w600))),
       );
 
   Widget _hint(String t) => Padding(padding: const EdgeInsets.symmetric(vertical: 18), child: Text(t, textAlign: TextAlign.center, style: const TextStyle(fontSize: 13, color: kSub, height: 1.5)));
@@ -771,6 +806,19 @@ class _PetDiaryState extends State<PetDiary> {
           ]),
           const SizedBox(height: 8),
           if (hist.length >= 2) SizedBox(height: 110, child: CustomPaint(size: Size.infinite, painter: WeightChart(hist))) else const Text('몸무게를 두 번 넘게 적으면\n변화 그림이 나와요. (아래 ＋)', style: T.tiny),
+          if (hist.isNotEmpty) ...[
+            const SizedBox(height: 10),
+            const Divider(height: 1, color: Color(0xFFEBDCC2)),
+            const SizedBox(height: 8),
+            const Text('적은 기록', style: T.tiny),
+            for (final r in hist.reversed.take(5))
+              Row(children: [
+                SizedBox(width: 62, child: Text(_md(r.$1), style: const TextStyle(fontSize: 13, color: kSub))),
+                Expanded(child: Text('${r.$2}kg', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: _brown))),
+                _mini('고치기', () => _fixWeight(r, remove: false)),
+                _mini('지우기', () => _fixWeight(r, remove: true)),
+              ]),
+          ],
         ]),
       ),
       const SizedBox(height: 12),
