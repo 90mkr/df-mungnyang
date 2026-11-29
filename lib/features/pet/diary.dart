@@ -607,7 +607,7 @@ class _PetDiaryState extends State<PetDiary> {
             if (hist.isNotEmpty) Padding(padding: const EdgeInsets.only(bottom: 4), child: Text('마지막 ${_md(hist.last.$1)}', style: T.tiny)),
           ]),
           const SizedBox(height: 8),
-          if (hist.length >= 2) SizedBox(height: 110, child: CustomPaint(size: Size.infinite, painter: WeightChart(hist))) else const Text('아래 ＋ 로 몸무게를 두 번 넘게 적으면 변화 그림이 나와요.', style: T.tiny),
+          if (hist.length >= 2) SizedBox(height: 110, child: CustomPaint(size: Size.infinite, painter: WeightChart(hist))) else const Text('몸무게를 두 번 넘게 적으면\n변화 그림이 나와요. (아래 ＋)', style: T.tiny),
         ]),
       ),
       const SizedBox(height: 12),
@@ -661,7 +661,7 @@ class _PetDiaryState extends State<PetDiary> {
                   Expanded(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       Text(careById(cares[i].id).name, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: _brown, letterSpacing: -0.3)),
-                      Text('다음 ${_md(cares[i].next)} · 마지막 ${_md(cares[i].last)}', style: T.tiny),
+                      Text('다음 ${_md(cares[i].next)}\n마지막 ${_md(cares[i].last)}', style: T.tiny),
                     ]),
                   ),
                   TextButton(onPressed: () => _careDone(cares[i]), child: const Text('했어요', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w800, color: Color(0xFF8A4A1E)))),
