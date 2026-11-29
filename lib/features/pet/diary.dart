@@ -238,6 +238,7 @@ class _PetDiaryState extends State<PetDiary> {
       d.todo[_key(day)] = [['아침 산책하기', 1], ['간식 사 오기', 0]];
       d.memo.add((day, '오늘도 산책하면서\n신나게 뛰어놀았어요!'));
       d.log.add((day, kid.id, '몸무게 5.2kg'));
+      w[kid.id] = [(day.subtract(const Duration(days: 60)), 4.8), (day.subtract(const Duration(days: 30)), 5.0), (day, 5.2)];
     }
     if (mounted) {
       setState(() {
