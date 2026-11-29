@@ -436,6 +436,14 @@ class _PetDiaryState extends State<PetDiary> {
         ]),
       );
 
+  // 대표님 11-29: 아이보리 종이 위 상자는 흰색으로 — 눈에 잘 들어오고 깔끔하게 (옅은 선 + 아주 옅은 그림자)
+  static final _card = BoxDecoration(
+    color: Colors.white,
+    borderRadius: BorderRadius.circular(20),
+    border: Border.all(color: const Color(0xFFEFE3CC)),
+    boxShadow: [BoxShadow(color: const Color(0xFF603818).withValues(alpha: 0.06), blurRadius: 10)],
+  );
+
   Widget _mini(String t, VoidCallback onTap) => InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(8),
@@ -467,7 +475,7 @@ class _PetDiaryState extends State<PetDiary> {
       const SizedBox(height: 6),
       Container(
         padding: const EdgeInsets.fromLTRB(4, 10, 4, 8),
-        decoration: BoxDecoration(color: const Color(0xFFFBEFDD), borderRadius: BorderRadius.circular(20)),
+        decoration: _card,
         child: Row(children: [
           for (var i = 0; i < 7; i++)
             Expanded(child: Builder(builder: (_) {
@@ -510,7 +518,7 @@ class _PetDiaryState extends State<PetDiary> {
       _daily(),
       const SizedBox(height: 12),
       Container(
-        decoration: BoxDecoration(color: const Color(0xFFFFFBF2), borderRadius: BorderRadius.circular(20), border: Border.all(color: const Color(0xFFEBDCC2))),
+        decoration: _card,
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
         child: due.isEmpty && todos.isEmpty
             ? _hint('이날 챙길 것이 없어요.\n아래 ＋ 로 할 일을 적어 보세요')
@@ -796,7 +804,7 @@ class _PetDiaryState extends State<PetDiary> {
       _title(kid.name, info),
       Container(
         padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
-        decoration: BoxDecoration(color: const Color(0xFFFFFBF2), borderRadius: BorderRadius.circular(20), border: Border.all(color: const Color(0xFFEBDCC2))),
+        decoration: _card,
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           const IconLabel(Icons.monitor_weight_outlined, '몸무게'),
           Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
@@ -825,7 +833,7 @@ class _PetDiaryState extends State<PetDiary> {
       const SizedBox(height: 12),
       Container(
         padding: const EdgeInsets.fromLTRB(16, 14, 8, 12),
-        decoration: BoxDecoration(color: const Color(0xFFFFFBF2), borderRadius: BorderRadius.circular(20), border: Border.all(color: const Color(0xFFEBDCC2))),
+        decoration: _card,
         child: Row(children: [
           Image.asset('assets/art/pet_hosp.png', width: 38, height: 38, filterQuality: FilterQuality.medium),
           const SizedBox(width: 12),
@@ -854,7 +862,7 @@ class _PetDiaryState extends State<PetDiary> {
         _hint('챙길 것을 아직 고르지 않았어요.\n아래 연필 단추로 골라 주세요')
       else
         Container(
-          decoration: BoxDecoration(color: const Color(0xFFFFFBF2), borderRadius: BorderRadius.circular(20), border: Border.all(color: const Color(0xFFEBDCC2))),
+          decoration: _card,
           padding: const EdgeInsets.fromLTRB(14, 2, 4, 2),
           child: Column(children: [
             for (var i = 0; i < cares.length; i++)
