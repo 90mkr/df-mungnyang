@@ -248,6 +248,21 @@ class _PetDiaryState extends State<PetDiary> {
     }
   }
 
+  Future<bool> _sure(String title, String body) async =>
+      await showDialog<bool>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+          title: Text(title, style: const TextStyle(fontSize: 16.5, fontWeight: FontWeight.w800, letterSpacing: -0.4)),
+          content: Text(body, maxLines: 4, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14, height: 1.5, color: kSub)),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('그대로 두기', style: TextStyle(color: kSub))),
+            TextButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('지우기', style: TextStyle(fontWeight: FontWeight.w800, color: kCoral))),
+          ],
+        ),
+      ) ??
+      false;
+
   Future<String?> _ask(String title, String hint, {bool number = false, int lines = 1}) {
     final c = TextEditingController();
     return showDialog<String>(
@@ -470,6 +485,7 @@ class _PetDiaryState extends State<PetDiary> {
                     setState(() => todos[i][1] = todos[i][1] == 1 ? 0 : 1);
                     await data.save();
                   }, onLong: () async {
+                    if (!await _sure('이 할 일을 지울까요?', '${todos[i][0]}')) return;
                     setState(() => todos.removeAt(i));
                     await data.save();
                   }),
@@ -713,7 +729,7 @@ class _PetDiaryState extends State<PetDiary> {
 
   // ───── 메모 ─────
   Widget _memo() => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        _title('메모', '붙임쪽지 · 길게 누르면 지워요'),
+        _title('메모', '붙임쪽지 · 길게 누르면 지울지 물어봐요'),
         if (data.memo.isEmpty)
           _hint('아직 메모가 없어요.\n아래 ＋ 로 첫 메모를 남겨 보세요')
         else
@@ -724,7 +740,10 @@ class _PetDiaryState extends State<PetDiary> {
                 angle: i.isEven ? -0.012 : 0.014,
                 child: GestureDetector(
                   onLongPress: () async {
-                    setState(() => data.memo.removeAt(i));
+                    // 대표님 11-29: 메모는 잘못 눌러 지워지면 안 되니 한 번 더 묻는다 (밥·물 기록은 그대로 바로 지움)
+                    final m = data.memo[i];
+                    if (!await _sure('이 메모를 지울까요?', m.$2)) return;
+                    setState(() => data.memo.remove(m));
                     await data.save();
                   },
                   child: _sticky(data.memo[i].$2, lines: 8, date: '${_md(data.memo[i].$1)} (${_wk[data.memo[i].$1.weekday % 7]})'),
