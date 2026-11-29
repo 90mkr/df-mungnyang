@@ -2,7 +2,6 @@
 import 'package:flutter/material.dart';
 
 import 'data.dart';
-import 'diary_frame.dart';
 import 'fb.dart';
 import 'icons.dart';
 import 'theme.dart';
@@ -21,17 +20,16 @@ class MeTab extends StatelessWidget {
         builder: (context, c, _) {
           final u = me;
           return Scaffold(
-            backgroundColor: const Color(0xFFFBEEDD),
+            backgroundColor: kBg,
             body: SafeArea(
               child: Center(
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 720),
-                  child: DiaryFrame(
-                      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                  child: ListView(padding: const EdgeInsets.fromLTRB(kPad, 18, kPad, 28), children: [
                     const MixTitle('내', '정보', size: 19),
                     const SizedBox(height: 14),
                     Container(
-                      decoration: _paperBox(),
+                      decoration: cardBox(),
                       padding: const EdgeInsets.all(16),
                       child: Row(children: [
                         const LineIcon('me', size: 40),
@@ -63,7 +61,7 @@ class MeTab extends StatelessWidget {
                     ]),
                     const SizedBox(height: 20),
                     const Text('멍냥캐슬 · 디자인필', style: T.tiny),
-                  ])),
+                  ]),
                 ),
               ),
             ),
@@ -74,7 +72,7 @@ class MeTab extends StatelessWidget {
   }
 
   Widget _group(List<Widget> rows) => Container(
-        decoration: _paperBox(),
+        decoration: cardBox(),
         child: Column(children: [
           for (var i = 0; i < rows.length; i++) ...[if (i > 0) const Divider(height: 1, color: Color(0xFFF1EADC)), rows[i]],
         ]),
@@ -94,10 +92,8 @@ class MeTab extends StatelessWidget {
       );
 }
 
-BoxDecoration _paperBox() => BoxDecoration(color: const Color(0xFFFFFBF2), borderRadius: BorderRadius.circular(20), border: Border.all(color: const Color(0xFFEBDCC2)));
-
-// 로그인·회원 가입: 카카오 · 구글 · 이메일 (콕플과 같은 계정) — 다이어리 한 장으로 (대표님 11-29)
-Future<void> openLogin(BuildContext context) => Navigator.of(context).push<void>(MaterialPageRoute(builder: (_) => const _Login()));
+// 로그인 창: 카카오 · 구글 · 이메일 (콕플과 같은 계정)
+Future<void> openLogin(BuildContext context) => showSheet(context, (ctx) => const _Login());
 
 class _Login extends StatefulWidget {
   const _Login();
@@ -125,15 +121,10 @@ class _LoginState extends State<_Login> {
   }
 
   @override
-  Widget build(BuildContext context) => DetailPage(
-      title: join ? '회원 가입' : '로그인',
-      icon: 'pet',
-      white: false,
-      body: DiaryFrame(
+  Widget build(BuildContext context) => SingleChildScrollView(
+        padding: EdgeInsets.fromLTRB(kPad, 16, kPad, 16 + MediaQuery.of(context).viewInsets.bottom),
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Center(child: Image.asset('assets/art/pet_kids_hello.png', width: 150, filterQuality: FilterQuality.medium)),
-          const SizedBox(height: 10),
-          MixTitle('멍냥캐슬', join ? '회원 가입' : '로그인', size: 19),
+          const MixTitle('멍냥캐슬', '로그인', size: 17),
           const SizedBox(height: 4),
           const Text('로그인하면 우리 아이 수첩과 기록이 저장돼, 앱을 다시 깔거나 휴대폰을 바꿔도 그대로예요', style: T.small),
           const SizedBox(height: 16),
@@ -157,5 +148,5 @@ class _LoginState extends State<_Login> {
             child: Text(join ? '이미 가입했어요 · 로그인' : '처음이에요 · 이메일로 가입', style: const TextStyle(fontSize: 13, color: kSub)),
           ),
         ]),
-      ));
+      );
 }

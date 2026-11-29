@@ -93,8 +93,10 @@ class _PetKidsPageState extends State<PetKidsPage> {
             title: '댕냥 다이어리',
             icon: 'book',
             white: false,
-            actions: [if (list.isNotEmpty) TextButton(onPressed: () => _edit(), child: const Text('아이 등록', style: TextStyle(fontWeight: FontWeight.w700)))],
-            body: list.isEmpty ? _KidForm(embedded: true, onSaved: _apply, onJoin: _join) : PetDiary(key: ValueKey(list.map((k) => k.id).join(',')), list: list, onEdit: (k) => _edit(k)),
+            body: list.isEmpty ? _KidForm(embedded: true, onSaved: _apply, onJoin: _join) : PetDiary(
+                    key: ValueKey(list.map((k) => k.id).join(',')),
+                    list: list,
+                    infoBuilder: (k) => _KidForm(key: ValueKey('form${k?.id}'), kid: k, embedded: true, bare: true, onSaved: _apply)),
           );
         },
       );
@@ -115,7 +117,8 @@ class _KidForm extends StatefulWidget {
   final bool embedded; // 「우리 아이」 첫 화면에 바로 끼워 넣음 (대표님 11-29: 누르면 바로 다이어리에서 작성)
   final ValueChanged<Kid>? onSaved;
   final VoidCallback? onJoin;
-  const _KidForm({this.kid, this.embedded = false, this.onSaved, this.onJoin});
+  final bool bare; // 다이어리 「정보」 탭 안: 틀 없이 내용만
+  const _KidForm({super.key, this.kid, this.embedded = false, this.onSaved, this.onJoin, this.bare = false});
   @override
   State<_KidForm> createState() => _KidFormState();
 }
@@ -165,8 +168,7 @@ class _KidFormState extends State<_KidForm> {
   @override
   Widget build(BuildContext context) {
     final list = kCares.where((c) => !(c.dogOnly && kind != '강아지') && !(c.catOnly && kind != '고양이')).toList();
-    final frame = DiaryFrame(
-      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+    final content = Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         // 그림 배너 (대표님 시안 11-28)
         ClipRRect(
           borderRadius: BorderRadius.circular(16),
@@ -271,7 +273,32 @@ class _KidFormState extends State<_KidForm> {
         Padding(padding: const EdgeInsets.only(top: 22), child: RoundBtn('저장', onTap: _save)),
         if (widget.embedded && widget.onJoin != null)
           Center(child: TextButton(onPressed: widget.onJoin, child: const Text('가족이 준 초대 코드로 들어가기 ›', style: TextStyle(fontSize: 13, color: Color(0xFF8A4A1E), fontWeight: FontWeight.w600)))),
-      ]),
+        if (widget.embedded && widget.kid != null)
+          Center(
+            child: TextButton(
+              onPressed: () async {
+                final ok = await showDialog<bool>(
+                  context: context,
+                  builder: (c) => AlertDialog(
+                    content: Text('${widget.kid!.name}의 수첩을 지울까요?'),
+                    actions: [TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('그대로 두기')), TextButton(onPressed: () => Navigator.pop(c, true), child: const Text('지우기'))],
+                  ),
+                );
+                if (ok == true) widget.onSaved?.call(Kid(id: widget.kid!.id, name: ''));
+              },
+              child: const Text('이 아이 수첩 지우기', style: TextStyle(fontSize: 12, color: kMute)),
+            ),
+          ),
+      ]);
+    if (widget.bare) return content;
+    // 아이가 아직 없을 때: 같은 다이어리(오른쪽 탭 그대로)의 「정보」 장에서 바로 작성
+    final frame = DiaryFrame(
+      tabs: widget.embedded ? kDiaryTabs : const [],
+      tab: kDiaryInfoTab,
+      onTab: (i) {
+        if (i != kDiaryInfoTab) toast(context, '먼저 아이를 등록해 주세요');
+      },
+      child: content,
     );
     if (widget.embedded) return frame;
     return DetailPage(

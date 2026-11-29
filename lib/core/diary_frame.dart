@@ -1,4 +1,6 @@
-// 다이어리 틀 — 가죽 표지 + 고리 + 종이 한 장 (+ 오른쪽 색인 탭)
+// 다이어리 틀 — 가죽 표지 + 종이 한 장 + 오른쪽 색인 탭
+// 대표님 11-29 (2): 왼쪽 고리는 산만하고 오른쪽으로 쏠려 보여 없앰 — 종이가 왼쪽 화면 밖까지 이어진 것처럼(글 쓰는 자리가 넓게),
+//   오른쪽 세로 탭으로 그 아이에 관한 것을 한 권 안에서 오가게 한다 (탭 없는 화면에 틀만 씌우지 않는다).
 // 대표님 11-29: 「내 정보에 관련된 화면」(아이 등록·수첩, 회원 가입·로그인, 내 정보)은 모두 이 다이어리 모양을 쓴다.
 //   그 밖의 일반 정보 화면(지도·목록 등)은 자리가 좁아지니 지금처럼 화면 전체를 쓴다.
 import 'dart:math' as math;
@@ -59,30 +61,6 @@ class _PaperEdge extends CustomPainter {
   bool shouldRepaint(_PaperEdge o) => false;
 }
 
-// 금빛 고리 하나
-class _Ring extends CustomPainter {
-  @override
-  void paint(Canvas canvas, Size s) {
-    final r = RRect.fromRectAndRadius(Rect.fromLTWH(0, 1, s.width, s.height - 2), Radius.circular(s.height / 2));
-    canvas.drawRRect(r.shift(const Offset(0, 2)), Paint()..color = const Color(0x40603818)..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2));
-    canvas.drawRRect(
-        r,
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 4.5
-          ..shader = const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFFF7DFA6), Color(0xFFD9A54A), Color(0xFFB98432)]).createShader(Offset.zero & s));
-    canvas.drawRRect(
-        r.deflate(1.2),
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 1
-          ..color = const Color(0x99FFF3D0));
-  }
-
-  @override
-  bool shouldRepaint(_Ring o) => false;
-}
-
 const kDiaryTabs = <(String, IconData, Color)>[
   ('일정', Icons.calendar_today_outlined, Color(0xFFFFE7A0)),
   ('메모', Icons.edit_outlined, Color(0xFFFFD2D6)),
@@ -90,7 +68,9 @@ const kDiaryTabs = <(String, IconData, Color)>[
   ('관리', Icons.fact_check_outlined, Color(0xFFD5EBC9)),
   ('사진', Icons.image_outlined, Color(0xFFCDE7F4)),
   ('기록', Icons.star_border_rounded, Color(0xFFEBDAF6)),
+  ('정보', Icons.badge_outlined, Color(0xFFFFDDBF)),
 ];
+const kDiaryInfoTab = 6;
 
 
 /// 종이 오른쪽 아래 둥근 단추
@@ -133,11 +113,11 @@ class DiaryFrame extends StatelessWidget {
               final h = box.maxHeight;
               final hasTabs = tabs.isNotEmpty;
               final tabH = hasTabs ? ((h - 110) / tabs.length - 6).clamp(46.0, 80.0) : 0.0;
-              final ringGap = (h - 120) / 5;
+              final bleed = MediaQuery.of(ctx).size.width < 600; // 휴대폰: 종이·표지가 왼쪽 화면 밖으로 이어짐
               return Padding(
-                padding: EdgeInsets.fromLTRB(10, 8, hasTabs ? 6 : 10, 12),
+                padding: EdgeInsets.fromLTRB(bleed ? 0 : 10, 8, hasTabs ? 6 : 10, 12),
                 child: Stack(clipBehavior: Clip.none, children: [
-                  Positioned.fill(right: hasTabs ? 6 : 0, child: CustomPaint(painter: _Cover())),
+                  Positioned.fill(left: bleed ? -40 : 0, right: hasTabs ? 6 : 0, child: CustomPaint(painter: _Cover())),
                   // 색인 탭 (종이 뒤에서 오른쪽으로 삐져나옴)
                   if (hasTabs)
                     Positioned(
@@ -169,7 +149,7 @@ class DiaryFrame extends StatelessWidget {
                     ),
                   // 종이
                   Positioned(
-                    left: 22,
+                    left: bleed ? -30 : 14,
                     top: 13,
                     right: hasTabs ? 46 : 14,
                     bottom: 13,
@@ -179,13 +159,11 @@ class DiaryFrame extends StatelessWidget {
                         painter: _PaperEdge(),
                         child: ClipRRect(
                           borderRadius: BorderRadius.circular(22),
-                          child: SingleChildScrollView(padding: EdgeInsets.fromLTRB(30, 18, 16, fab != null ? 84 : 26), child: child),
+                          child: SingleChildScrollView(padding: EdgeInsets.fromLTRB(bleed ? 46 : 20, 18, 16, fab != null ? 84 : 26), child: child),
                         ),
                       ),
                     ),
                   ),
-                  // 고리
-                  for (var i = 0; i < 6; i++) Positioned(left: -4, top: 62 + ringGap * i, child: SizedBox(width: 48, height: 15, child: CustomPaint(painter: _Ring()))),
                   if (fab != null) Positioned(right: hasTabs ? 62 : 30, bottom: 28, child: fab!),
                 ]),
               );

@@ -49,7 +49,7 @@ def page(b, tag, W, H, name, no):
     pg.screenshot(path=f"{OUT}/{tag}_{no}_{name}.png")
     if name == "diary":  # 오른쪽 색인 탭을 하나씩 눌러 찍음
         x = (W - 30) if W <= 560 else (W / 2 + 280 - 36)
-        for i in range(1, 6):
+        for i in range(1, 7):
             pg.mouse.click(x, 108 + 86 * i + 40)
             time.sleep(1.5)
             pg.screenshot(path=f"{OUT}/{tag}_{no}_{name}_탭{i}.png")
@@ -91,7 +91,7 @@ with sync_playwright() as p:
         except Exception as e:
             log.append(f"[{tag}] 오류: {e}")
     for tag, W, H in (("phone", 390, 844), ("tablet", 1180, 820)):
-        for i, name in enumerate(["kids", "kidform", "login"]):
+        for i, name in enumerate(["kids", "diary"]):
             try:
                 page(b, tag, W, H, name, 30 + i * 2)
             except Exception as e:

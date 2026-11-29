@@ -78,14 +78,15 @@ class DiaryData {
 
 class PetDiary extends StatefulWidget {
   final List<Kid> list;
-  final void Function(Kid? k) onEdit;
-  const PetDiary({super.key, required this.list, required this.onEdit});
+  final Widget Function(Kid? kid) infoBuilder; // 「정보」 탭 안에 넣을 등록·고치기 양식 (kid 가 없으면 새 아이)
+  const PetDiary({super.key, required this.list, required this.infoBuilder});
   @override
   State<PetDiary> createState() => _PetDiaryState();
 }
 
 class _PetDiaryState extends State<PetDiary> {
   int tab = 0, kidAt = 0;
+  bool adding = false; // 「정보」 탭에서 다른 아이를 새로 적는 중
   DateTime day = _day(DateTime.now());
   DiaryData data = DiaryData();
   Map<int, List<(DateTime, double)>> weights = {};
@@ -344,7 +345,7 @@ class _PetDiaryState extends State<PetDiary> {
       case 2:
         _addWeight();
       case 3:
-        widget.onEdit(kid);
+        setState(() => tab = kDiaryInfoTab);
       case 4:
         _pickPhoto();
     }
@@ -354,8 +355,11 @@ class _PetDiaryState extends State<PetDiary> {
   Widget build(BuildContext context) => DiaryFrame(
         tabs: kDiaryTabs,
         tab: tab,
-        onTab: (i) => setState(() => tab = i),
-        fab: tab == 5 ? null : DiaryFab(icon: tab == 3 ? Icons.edit_outlined : (tab == 4 ? Icons.photo_camera_outlined : Icons.add_rounded), big: tab < 3, onTap: _fab),
+        onTab: (i) => setState(() {
+          tab = i;
+          adding = false;
+        }),
+        fab: tab >= 5 ? null : DiaryFab(icon: tab == 3 ? Icons.edit_outlined : (tab == 4 ? Icons.photo_camera_outlined : Icons.add_rounded), big: tab < 3, onTap: _fab),
         child: _page(),
       );
 
@@ -375,7 +379,7 @@ class _PetDiaryState extends State<PetDiary> {
           ),
           const SizedBox(height: 12),
         ],
-        switch (tab) { 0 => _plan(), 1 => _memo(), 2 => _health(), 3 => _care(), 4 => _photo(), _ => _log() },
+        switch (tab) { 0 => _plan(), 1 => _memo(), 2 => _health(), 3 => _care(), 4 => _photo(), 5 => _log(), _ => _info() },
       ]);
 
   Widget _title(String a, String b) => Padding(
@@ -768,7 +772,7 @@ class _PetDiaryState extends State<PetDiary> {
         ]),
       ),
       const SizedBox(height: 10),
-      Align(alignment: Alignment.centerLeft, child: TextButton(onPressed: () => widget.onEdit(kid), child: const Text('아이 정보 고치기 ›', style: TextStyle(fontSize: 12.5, color: Color(0xFF8A4A1E), fontWeight: FontWeight.w600)))),
+      Align(alignment: Alignment.centerLeft, child: TextButton(onPressed: () => setState(() => tab = kDiaryInfoTab), child: const Text('아이 정보 고치기 ›', style: TextStyle(fontSize: 12.5, color: Color(0xFF8A4A1E), fontWeight: FontWeight.w600)))),
     ]);
   }
 
@@ -907,6 +911,21 @@ class _PetDiaryState extends State<PetDiary> {
         Center(child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 280), child: Transform.rotate(angle: -0.03, child: _polaroid(onTap: _pickPhoto)))),
         const SizedBox(height: 18),
         Text(photos[kid.id] == null ? '아래 사진기 단추로 사진을 골라 주세요.' : '사진을 누르면 다른 사진으로 바꿀 수 있어요.', textAlign: TextAlign.center, style: T.small),
+      ]);
+
+  // ───── 정보: 아이 등록·고치기를 이 다이어리 안에서 ─────
+  Widget _info() => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
+          Expanded(child: _title('정보', adding ? '새 아이 등록' : '${kid.name} 정보 고치기')),
+          Padding(
+            padding: const EdgeInsets.only(bottom: 6),
+            child: TextButton(
+              onPressed: () => setState(() => adding = !adding),
+              child: Text(adding ? '취소' : '＋ 다른 아이', style: const TextStyle(fontSize: 12.5, color: Color(0xFF8A4A1E), fontWeight: FontWeight.w700)),
+            ),
+          ),
+        ]),
+        widget.infoBuilder(adding ? null : kid),
       ]);
 
   // ───── 기록 ─────
