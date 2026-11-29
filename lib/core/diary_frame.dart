@@ -1,5 +1,6 @@
 // 다이어리 틀 — 가죽 표지 + 종이 한 장 + 오른쪽 색인 탭
 // 대표님 11-29 (2): 왼쪽 고리는 산만하고 오른쪽으로 쏠려 보여 없앰 — 종이가 왼쪽 화면 밖까지 이어진 것처럼(글 쓰는 자리가 넓게),
+// 대표님 11-29 (3): 종이 안 좌우 여백을 2배로(16→32) — 가운데는 좁아져도 덜 답답하게.
 //   오른쪽 세로 탭으로 그 아이에 관한 것을 한 권 안에서 오가게 한다 (탭 없는 화면에 틀만 씌우지 않는다).
 // 대표님 11-29: 「내 정보에 관련된 화면」(아이 등록·수첩, 회원 가입·로그인, 내 정보)은 모두 이 다이어리 모양을 쓴다.
 //   그 밖의 일반 정보 화면(지도·목록 등)은 자리가 좁아지니 지금처럼 화면 전체를 쓴다.
@@ -11,6 +12,7 @@ const kDiaryBrown = Color(0xFF5B3418);
 const _leather = Color(0xFFB9723D);
 const _leatherDark = Color(0xFF9A5A2C);
 const _paper = Color(0xFFFFF8EA);
+const _tabOn = Color(0xFFFFF3D6);
 
 void _dash(Canvas c, Path p, Paint paint, {double dash = 6, double gap = 5}) {
   for (final m in p.computeMetrics()) {
@@ -133,15 +135,15 @@ class DiaryFrame extends StatelessWidget {
                               margin: const EdgeInsets.only(bottom: 6),
                               padding: const EdgeInsets.only(left: 18),
                               decoration: BoxDecoration(
-                                color: tabs[i].$3,
+                                // 대표님 11-29 (3): 고른 탭은 진한 바탕 + 밝은 글 (크기는 그대로)
+                                color: tab == i ? kDiaryBrown : tabs[i].$3,
                                 borderRadius: const BorderRadius.horizontal(right: Radius.circular(16)),
-                                boxShadow: [BoxShadow(color: const Color(0xFF603818).withValues(alpha: tab == i ? 0.28 : 0.14), blurRadius: tab == i ? 8 : 4)],
-                                border: tab == i ? Border.all(color: kDiaryBrown.withValues(alpha: 0.55)) : null,
+                                boxShadow: [BoxShadow(color: const Color(0xFF603818).withValues(alpha: 0.14), blurRadius: 4)],
                               ),
                               child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                                Icon(tabs[i].$2, size: tabH < 60 ? 17 : 21, color: kDiaryBrown),
+                                Icon(tabs[i].$2, size: tabH < 60 ? 17 : 21, color: tab == i ? _tabOn : kDiaryBrown),
                                 const SizedBox(height: 2),
-                                Text(tabs[i].$1, style: TextStyle(fontSize: 12, fontWeight: tab == i ? FontWeight.w800 : FontWeight.w500, color: kDiaryBrown, letterSpacing: -0.3)),
+                                Text(tabs[i].$1, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: tab == i ? _tabOn : kDiaryBrown, letterSpacing: -0.3)),
                               ]),
                             ),
                           ),
@@ -159,7 +161,7 @@ class DiaryFrame extends StatelessWidget {
                         painter: _PaperEdge(),
                         child: ClipRRect(
                           borderRadius: BorderRadius.circular(22),
-                          child: SingleChildScrollView(padding: EdgeInsets.fromLTRB(bleed ? 46 : 20, 18, 16, fab != null ? 84 : 26), child: child),
+                          child: SingleChildScrollView(padding: EdgeInsets.fromLTRB(bleed ? 62 : 40, 18, 32, fab != null ? 84 : 26), child: child),
                         ),
                       ),
                     ),
