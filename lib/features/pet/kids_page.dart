@@ -10,6 +10,7 @@ import '../../core/ui.dart';
 import 'deco.dart';
 import 'diary.dart';
 import 'family.dart';
+import '../../core/diary_frame.dart';
 import '../../core/fb.dart';
 import '../../core/me.dart' show openLogin;
 import 'kids.dart';
@@ -32,6 +33,10 @@ class _PetKidsPageState extends State<PetKidsPage> {
   Future<void> _edit([Kid? k]) async {
     final r = await Navigator.of(context).push<Kid?>(MaterialPageRoute(builder: (_) => _KidForm(kid: k)));
     if (r == null) return;
+    await _apply(r);
+  }
+
+  Future<void> _apply(Kid r) async {
     final list = List.of(kids.value);
     final i = list.indexWhere((x) => x.id == r.id);
     if (r.name.isEmpty) {
@@ -85,54 +90,14 @@ class _PetKidsPageState extends State<PetKidsPage> {
         builder: (_, saved, __) {
           final list = saved.isEmpty && diaryDemo ? [_demoKid] : saved;
           return DetailPage(
-            title: list.isEmpty ? '우리 아이 수첩' : '댕냥 다이어리',
+            title: '댕냥 다이어리',
             icon: 'book',
             white: false,
-            actions: [TextButton(onPressed: () => _edit(), child: const Text('아이 등록', style: TextStyle(fontWeight: FontWeight.w700)))],
-            body: list.isEmpty ? _Empty(onAdd: () => _edit(), onJoin: _join) : PetDiary(key: ValueKey(list.map((k) => k.id).join(',')), list: list, onEdit: (k) => _edit(k)),
+            actions: [if (list.isNotEmpty) TextButton(onPressed: () => _edit(), child: const Text('아이 등록', style: TextStyle(fontWeight: FontWeight.w700)))],
+            body: list.isEmpty ? _KidForm(embedded: true, onSaved: _apply, onJoin: _join) : PetDiary(key: ValueKey(list.map((k) => k.id).join(',')), list: list, onEdit: (k) => _edit(k)),
           );
         },
       );
-}
-
-class _Empty extends StatelessWidget {
-  final VoidCallback onAdd, onJoin;
-  const _Empty({required this.onAdd, required this.onJoin});
-  @override
-  Widget build(BuildContext context) => LayoutBuilder(builder: (ctx, box) {
-        final w = box.maxWidth;
-        final art = (w * 0.74).clamp(220.0, 360.0);
-        return Stack(children: [
-          // 아래 언덕 · 옅은 발바닥 무늬
-          Positioned(left: 0, right: 0, bottom: 0, height: (box.maxHeight * 0.2).clamp(90.0, 180.0), child: CustomPaint(painter: HillsPainter())),
-          const Positioned(left: 34, top: 26, child: PawMark(size: 46, turn: -0.4)),
-          Positioned(right: 28, top: box.maxHeight * 0.18, child: const PawMark(size: 34, turn: 0.4)),
-          Positioned(right: 34, bottom: box.maxHeight * 0.17, child: const PawMark(size: 30, turn: 0.3)),
-          Positioned(right: 86, bottom: box.maxHeight * 0.13, child: const PawMark(size: 24, turn: -0.2)),
-          Positioned.fill(
-            child: SingleChildScrollView(
-              padding: EdgeInsets.fromLTRB(28, (box.maxHeight * 0.1).clamp(24.0, 110.0), 28, 40),
-              child: Column(children: [
-                Image.asset('assets/art/pet_kids_hello.png', width: art, filterQuality: FilterQuality.medium),
-                const SizedBox(height: 22),
-                const FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Row(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.end, children: [
-                    Hilite('우리 아이', size: 25),
-                    Text('를 등록해 주세요', style: TextStyle(fontSize: 25, fontWeight: FontWeight.w400, letterSpacing: -0.9, height: 1.25)),
-                  ]),
-                ),
-                const SizedBox(height: 12),
-                const Text('심장사상충·구충·접종 날짜를 기억해 두었다가\n때가 되면 알려 드려요', style: TextStyle(fontSize: 13.5, color: kSub, height: 1.5), textAlign: TextAlign.center),
-                const SizedBox(height: 26),
-                ConstrainedBox(constraints: const BoxConstraints(maxWidth: 320), child: RoundBtn('아이 등록하기', icon: Icons.pets, onTap: onAdd)),
-                const SizedBox(height: 6),
-                TextButton(onPressed: onJoin, child: const Text('가족이 준 초대 코드로 들어가기 ›', style: TextStyle(fontSize: 13, color: Color(0xFF8A4A1E), fontWeight: FontWeight.w600))),
-              ]),
-            ),
-          ),
-        ]);
-      });
 }
 
 String ddayText(int n) => n == 0 ? '오늘' : (n > 0 ? 'D-$n' : '${-n}일 지남');
@@ -147,7 +112,10 @@ class PetKidFormPage extends StatelessWidget {
 // ---------------- 등록·고치기 ----------------
 class _KidForm extends StatefulWidget {
   final Kid? kid;
-  const _KidForm({this.kid});
+  final bool embedded; // 「우리 아이」 첫 화면에 바로 끼워 넣음 (대표님 11-29: 누르면 바로 다이어리에서 작성)
+  final ValueChanged<Kid>? onSaved;
+  final VoidCallback? onJoin;
+  const _KidForm({this.kid, this.embedded = false, this.onSaved, this.onJoin});
   @override
   State<_KidForm> createState() => _KidFormState();
 }
@@ -176,7 +144,7 @@ class _KidFormState extends State<_KidForm> {
       toast(context, '이름을 적어 주세요');
       return;
     }
-    Navigator.of(context).pop(Kid(
+    final k = Kid(
       id: widget.kid?.id ?? DateTime.now().millisecondsSinceEpoch,
       name: name.text.trim(),
       kind: kind,
@@ -186,42 +154,30 @@ class _KidFormState extends State<_KidForm> {
       hosp: hosp.text.trim(),
       hospTel: hospTel.text.trim(),
       cares: [for (final c in kCares) if (cares[c.id] != null) cares[c.id]!],
-    ));
+    );
+    if (widget.embedded) {
+      widget.onSaved?.call(k);
+    } else {
+      Navigator.of(context).pop(k);
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     final list = kCares.where((c) => !(c.dogOnly && kind != '강아지') && !(c.catOnly && kind != '고양이')).toList();
-    return DetailPage(
-      title: widget.kid == null ? '아이 등록' : '${widget.kid!.name} 고치기',
-      icon: 'pet',
-      actions: [
-        if (widget.kid != null)
-          TextButton(
-            onPressed: () async {
-              final ok = await showDialog<bool>(
-                context: context,
-                builder: (c) => AlertDialog(
-                  content: Text('${widget.kid!.name}의 수첩을 지울까요?'),
-                  actions: [TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('그대로 두기')), TextButton(onPressed: () => Navigator.pop(c, true), child: const Text('지우기'))],
-                ),
-              );
-              if (ok == true && context.mounted) Navigator.of(context).pop(Kid(id: widget.kid!.id, name: ''));
-            },
-            child: const Text('지우기', style: TextStyle(color: kSub)),
-          ),
-      ],
-      white: false,
-      body: ListView(padding: const EdgeInsets.only(bottom: 30), children: [
+    final frame = DiaryFrame(
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         // 그림 배너 (대표님 시안 11-28)
-        AspectRatio(
+        ClipRRect(
+          borderRadius: BorderRadius.circular(16),
+          child: AspectRatio(
           aspectRatio: 821 / 188,
           child: Stack(fit: StackFit.expand, children: [
             Image.asset('assets/art/pet_form_banner.png', fit: BoxFit.cover, alignment: Alignment.centerRight, filterQuality: FilterQuality.medium),
             Align(
               alignment: Alignment.centerLeft,
               child: Padding(
-                padding: const EdgeInsets.only(left: kPad + 18),
+                padding: const EdgeInsets.only(left: 14),
                 child: FractionallySizedBox(
                   widthFactor: 0.5,
                   alignment: Alignment.centerLeft,
@@ -235,8 +191,9 @@ class _KidFormState extends State<_KidForm> {
             ),
           ]),
         ),
+        ),
         Padding(
-          padding: const EdgeInsets.fromLTRB(kPad, 14, kPad, 0),
+          padding: const EdgeInsets.only(top: 14),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             const IconLabel(Icons.person_outline_rounded, '이름', need: true),
             Field('', name, hint: '예: 콩이', max: 20),
@@ -286,7 +243,7 @@ class _KidFormState extends State<_KidForm> {
         ),
         // 챙길 것: 옅은 노랑 판 위에 흰 목록
         Container(
-          margin: const EdgeInsets.fromLTRB(12, 4, 12, 0),
+          margin: const EdgeInsets.only(top: 4),
           padding: const EdgeInsets.fromLTRB(10, 16, 10, 10),
           decoration: BoxDecoration(color: const Color(0xFFFFF1D6), borderRadius: BorderRadius.circular(20)),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -311,8 +268,33 @@ class _KidFormState extends State<_KidForm> {
             ),
           ]),
         ),
-        Padding(padding: const EdgeInsets.fromLTRB(kPad, 22, kPad, 0), child: RoundBtn('저장', onTap: _save)),
+        Padding(padding: const EdgeInsets.only(top: 22), child: RoundBtn('저장', onTap: _save)),
+        if (widget.embedded && widget.onJoin != null)
+          Center(child: TextButton(onPressed: widget.onJoin, child: const Text('가족이 준 초대 코드로 들어가기 ›', style: TextStyle(fontSize: 13, color: Color(0xFF8A4A1E), fontWeight: FontWeight.w600)))),
       ]),
+    );
+    if (widget.embedded) return frame;
+    return DetailPage(
+      title: widget.kid == null ? '아이 등록' : '${widget.kid!.name} 고치기',
+      icon: 'pet',
+      actions: [
+        if (widget.kid != null)
+          TextButton(
+            onPressed: () async {
+              final ok = await showDialog<bool>(
+                context: context,
+                builder: (c) => AlertDialog(
+                  content: Text('${widget.kid!.name}의 수첩을 지울까요?'),
+                  actions: [TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('그대로 두기')), TextButton(onPressed: () => Navigator.pop(c, true), child: const Text('지우기'))],
+                ),
+              );
+              if (ok == true && context.mounted) Navigator.of(context).pop(Kid(id: widget.kid!.id, name: ''));
+            },
+            child: const Text('지우기', style: TextStyle(color: kSub)),
+          ),
+      ],
+      white: false,
+      body: frame,
     );
   }
 

@@ -307,6 +307,7 @@ class _ContestCardState extends State<ContestCard> {
           'contest' => ContestPage(complex: c),
           'kids' => const PetKidsPage(),
           'diary' => const PetKidsPage(),
+          'login' => null,
           'kidform' => const PetKidFormPage(),
           'calc' => const PetCalcPage(),
           'trip' => PetTripPage(complex: c),
@@ -314,6 +315,7 @@ class _ContestCardState extends State<ContestCard> {
           'walk' => PetWalkPage(complex: c),
           _ => null,
         };
+        if (demo == 'login') openLogin(context);
         if (page != null) _push(context, page);
       });
     }
