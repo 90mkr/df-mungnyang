@@ -306,6 +306,7 @@ class _ContestCardState extends State<ContestCard> {
         final Widget? page = switch (demo) {
           'contest' => ContestPage(complex: c),
           'kids' => const PetKidsPage(),
+          'diary' => const PetKidsPage(),
           'kidform' => const PetKidFormPage(),
           'calc' => const PetCalcPage(),
           'trip' => PetTripPage(complex: c),

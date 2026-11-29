@@ -8,6 +8,7 @@ import '../../core/notify.dart';
 import '../../core/theme.dart';
 import '../../core/ui.dart';
 import 'deco.dart';
+import 'diary.dart';
 import 'kids.dart';
 
 class PetKidsPage extends StatefulWidget {
@@ -42,21 +43,26 @@ class _PetKidsPageState extends State<PetKidsPage> {
     if (mounted) setState(() {});
   }
 
+  // 화면 확인용 보기 아이 (주소 뒤 ?demo=diary — 저장하지 않음)
+  static final _demoKid = Kid(id: 1, name: '초코', kind: '강아지', breed: '말티즈', birth: DateTime(2023, 5, 3), weight: 5.2, hosp: '송도 ○○동물병원', hospTel: '032-000-0000', cares: [
+    Care('heart', DateTime.now().subtract(const Duration(days: 30)), 30),
+    Care('worm', DateTime.now().subtract(const Duration(days: 80)), 90),
+    Care('vacc', DateTime.now().subtract(const Duration(days: 200)), 365),
+  ]);
+
   @override
-  Widget build(BuildContext context) => DetailPage(
-        title: '우리 아이 수첩',
-        icon: 'book',
-        white: false,
-        actions: [TextButton(onPressed: () => _edit(), child: const Text('아이 등록', style: TextStyle(fontWeight: FontWeight.w700)))],
-        body: ValueListenableBuilder<List<Kid>>(
-          valueListenable: kids,
-          builder: (_, list, __) => list.isEmpty
-              ? _Empty(onAdd: () => _edit())
-              : ListView(padding: const EdgeInsets.fromLTRB(kPad, 16, kPad, 30), children: [
-                  for (final k in list) ...[_KidCard(kid: k, onEdit: () => _edit(k), onChanged: () => setState(() {})), const SizedBox(height: 14)],
-                  const Text('휴대폰을 바꿔도 로그인하면 그대로 돌아와요. 날짜가 다가오면 사흘 전과 당일 아침 9시에 알려 드려요.', style: T.tiny),
-                ]),
-        ),
+  Widget build(BuildContext context) => ValueListenableBuilder<List<Kid>>(
+        valueListenable: kids,
+        builder: (_, saved, __) {
+          final list = saved.isEmpty && diaryDemo ? [_demoKid] : saved;
+          return DetailPage(
+            title: list.isEmpty ? '우리 아이 수첩' : '댕냥 다이어리',
+            icon: 'book',
+            white: false,
+            actions: [TextButton(onPressed: () => _edit(), child: const Text('아이 등록', style: TextStyle(fontWeight: FontWeight.w700)))],
+            body: list.isEmpty ? _Empty(onAdd: () => _edit()) : PetDiary(key: ValueKey(list.map((k) => k.id).join(',')), list: list, onEdit: (k) => _edit(k)),
+          );
+        },
       );
 }
 
@@ -99,78 +105,6 @@ class _Empty extends StatelessWidget {
 }
 
 String ddayText(int n) => n == 0 ? '오늘' : (n > 0 ? 'D-$n' : '${-n}일 지남');
-
-class _KidCard extends StatelessWidget {
-  final Kid kid;
-  final VoidCallback onEdit, onChanged;
-  const _KidCard({required this.kid, required this.onEdit, required this.onChanged});
-
-  Future<void> _done(BuildContext context, Care c) async {
-    c.last = DateTime.now();
-    await saveKids(kids.value);
-    onChanged();
-    if (context.mounted) toast(context, '${careById(c.id).name} 기록했어요 · 다음은 ${c.next.month}월 ${c.next.day}일');
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final now = DateTime.now();
-    final cares = List.of(kid.cares)..sort((a, b) => a.next.compareTo(b.next));
-    final info = [kid.kind, if (kid.breed.isNotEmpty) kid.breed, if (kid.ageText.isNotEmpty) kid.ageText, if (kid.weight > 0) '${kid.weight}kg'].join(' · ');
-    return Container(
-      decoration: cardBox(),
-      padding: const EdgeInsets.fromLTRB(16, 14, 10, 8),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Row(children: [
-          const LineIcon('pet', size: 34),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(kid.name, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800, letterSpacing: -0.5)),
-              Text(info, style: T.small),
-            ]),
-          ),
-          TextButton(onPressed: onEdit, child: const Text('고치기', style: TextStyle(fontSize: 12.5))),
-        ]),
-        if (kid.hosp.isNotEmpty) ...[
-          const SizedBox(height: 4),
-          Row(children: [
-            Text('다니는 병원  ', style: T.small),
-            Expanded(child: Text(kid.hosp, style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600))),
-            if (kid.hospTel.isNotEmpty) IconButton(visualDensity: VisualDensity.compact, onPressed: () => callTel(kid.hospTel), icon: const LineIcon('phone', size: 22)),
-          ]),
-        ],
-        const SizedBox(height: 6),
-        if (cares.isEmpty)
-          const Padding(padding: EdgeInsets.symmetric(vertical: 10), child: Text('챙길 것을 「고치기」에서 골라 주세요', style: T.small))
-        else
-          for (final c in cares)
-            Container(
-              padding: const EdgeInsets.symmetric(vertical: 8),
-              decoration: const BoxDecoration(border: Border(top: BorderSide(color: kLine))),
-              child: Row(children: [
-                SizedBox(
-                  width: 56,
-                  child: Text(ddayText(dayDiff(c.next, now)),
-                      style: TextStyle(
-                          fontSize: 14, fontWeight: FontWeight.w800, letterSpacing: -0.3, color: dayDiff(c.next, now) <= 3 && c == cares.first ? kPoint : kInk)),
-                ),
-                Expanded(
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text(careById(c.id).name, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
-                    Text('다음 ${c.next.month}월 ${c.next.day}일 · 마지막 ${c.last.month}월 ${c.last.day}일', style: T.tiny),
-                  ]),
-                ),
-                TextButton(
-                  onPressed: () => _done(context, c),
-                  child: const Text('오늘 했어요', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
-                ),
-              ]),
-            ),
-      ]),
-    );
-  }
-}
 
 /// 화면 확인용: 아이 등록 양식 바로 열기
 class PetKidFormPage extends StatelessWidget {

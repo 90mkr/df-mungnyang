@@ -201,7 +201,7 @@ class _PetCalcPageState extends State<PetCalcPage> {
               if (hist.length < 2)
                 Text(hist.isEmpty ? '기록을 남기면 몸무게 변화가 그래프로 쌓여요.' : '한 번 더 기록하면 그래프가 그려져요.', style: T.small)
               else ...[
-                SizedBox(height: 110, child: CustomPaint(size: Size.infinite, painter: _WeightChart(hist))),
+                SizedBox(height: 110, child: CustomPaint(size: Size.infinite, painter: WeightChart(hist))),
                 const SizedBox(height: 6),
                 Text(_trend(hist), style: const TextStyle(fontSize: 12.5, color: kSub, fontWeight: FontWeight.w600)),
               ],
@@ -272,9 +272,9 @@ class _PetCalcPageState extends State<PetCalcPage> {
       ]);
 }
 
-class _WeightChart extends CustomPainter {
+class WeightChart extends CustomPainter {
   final List<(DateTime, double)> h;
-  _WeightChart(this.h);
+  WeightChart(this.h);
   @override
   void paint(Canvas canvas, Size size) {
     final ws = h.map((e) => e.$2);
@@ -316,5 +316,5 @@ class _WeightChart extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_WeightChart o) => o.h != h;
+  bool shouldRepaint(WeightChart o) => o.h != h;
 }
