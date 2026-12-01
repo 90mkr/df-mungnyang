@@ -128,7 +128,7 @@ class _PetHubState extends State<PetHub> {
       // 새 칸 (11-26 껍데기) — 3D 아이콘 받기 전까지 선 아이콘
       ('calc', '사료·물 계산', '몸무게 기록', () => const PetCalcPage()),
       ('lost', '실종·구조', '우리 동네', () => PetLostPage(complex: c)),
-      ('funeral', '장례·추모', '허가 장례식장', () => PetFuneralPage(complex: c)),
+      ('funeral', '장례식장', '허가 업체', () => PetFuneralPage(complex: c)),
     ];
     final body = RefreshIndicator(
         onRefresh: _load,
@@ -562,7 +562,7 @@ class _EmergencyRow extends StatelessWidget {
   }
 }
 
-// 서버 배너 (예: 반려동물 추모관 — 대표님 별도 서비스로 연결) · promo.json {"items":[{"title","sub","url","img","on"}]}
+// 서버 배너 · promo.json {"items":[{"title","sub","url","img","on"}]}
 class _Promo extends StatelessWidget {
   final Map p;
   const _Promo({required this.p});

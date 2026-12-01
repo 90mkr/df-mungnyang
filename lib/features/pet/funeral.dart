@@ -1,7 +1,7 @@
 // 반려동물 장례·추모 — 반려동물 테마 방 (대표님 11-26, 껍데기 먼저)
 // 자료: 행정안전부 동물장묘업 인허가(15155065) → collector 가 web/data/pet/funeral.json 으로
 //   {"updated", "items": [{"name","addr","tel","y","x","kind"}]}  (kind: 장례식장·화장·납골 등)
-// 활용신청 전에는 파일이 없어 「준비 중」. 맨 아래 온라인 추모관 배너는 서버 promo.json 의 memorial 로 연결 (대표님 별도 서비스)
+// 활용신청 전에는 파일이 없어 「준비 중」. 온라인 추모관은 대표님 11-30 결정으로 뺌 — 허가 장례식장 목록만
 import 'package:flutter/material.dart';
 import 'package:latlong2/latlong.dart';
 
@@ -19,7 +19,6 @@ class PetFuneralPage extends StatefulWidget {
 
 class _PetFuneralPageState extends State<PetFuneralPage> {
   List<(Map, double)>? items;
-  Map? memorial;
 
   @override
   void initState() {
@@ -28,8 +27,7 @@ class _PetFuneralPageState extends State<PetFuneralPage> {
   }
 
   Future<void> _load() async {
-    final r = await Future.wait([getJson('${dataBase}pet/funeral.json'), getJson('${dataBase}pet/promo.json')]);
-    final j = r[0], p = r[1];
+    final j = await getJson('${dataBase}pet/funeral.json');
     final here = widget.complex.pos;
     List<(Map, double)>? v;
     if (j is Map) {
@@ -41,7 +39,6 @@ class _PetFuneralPageState extends State<PetFuneralPage> {
     if (!mounted) return;
     setState(() {
       items = v;
-      memorial = p is Map && p['memorial'] is Map ? p['memorial'] as Map : null;
     });
   }
 
@@ -49,7 +46,7 @@ class _PetFuneralPageState extends State<PetFuneralPage> {
   Widget build(BuildContext context) {
     final v = items;
     return DetailPage(
-      title: '장례·추모',
+      title: '장례식장',
       icon: 'pet',
       white: false,
       body: ListView(padding: const EdgeInsets.fromLTRB(kPad, 16, kPad, 30), children: [
@@ -112,32 +109,6 @@ class _PetFuneralPageState extends State<PetFuneralPage> {
                 ),
             ]),
           ),
-        const SizedBox(height: 18),
-        // 온라인 추모관 (대표님 별도 서비스 — 서버에서 주소가 오면 열림)
-        Material(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(kRadius),
-          child: InkWell(
-            borderRadius: BorderRadius.circular(kRadius),
-            onTap: memorial?['url'] == null ? () => toast(context, '온라인 추모관은 곧 열려요') : () => openUrl('${memorial!['url']}'),
-            child: Ink(
-              decoration: cardBox(),
-              padding: const EdgeInsets.fromLTRB(18, 16, 14, 16),
-              child: Row(children: [
-                const LineIcon('flower', size: 40),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text('${memorial?['title'] ?? '온라인 추모관'}', style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800)),
-                    const SizedBox(height: 2),
-                    Text('${memorial?['sub'] ?? '사진과 이야기를 남기고, 가족·친구가 함께 기억하는 공간 · 준비 중'}', maxLines: 2, style: T.small),
-                  ]),
-                ),
-                const Icon(Icons.chevron_right, color: kMute),
-              ]),
-            ),
-          ),
-        ),
       ]),
     );
   }
