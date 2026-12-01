@@ -82,14 +82,15 @@ class _PetHubState extends State<PetHub> {
 
   // 멍냥캐슬 메인 (대표님 11-28): 업체 정보만 아이콘 줄, 나머지는 바로 쓰거나 설명이 보이는 카드
   List<Widget> _castle(Complex c, String Function(PetKind) cnt) => [
+        // 12-02 대표님: 노란 상자 틀을 걷고 맨 위 성 그림 바로 아래 바탕에 녹아들게, 우리 아이 인사는 아래로
+        PetTodayCard(walk: walk, bare: true, onWalk: () => _go(PetWalkPage(complex: c)), onKids: () => _go(const PetKidsPage()), onGuide: () => _go(PetGuidePage(complex: c))),
+        const SizedBox(height: 22),
+        ContestCard(complex: c),
+        const SizedBox(height: 18),
         KidHello(onChanged: () {
           if (mounted) setState(() {});
         }),
-        const SizedBox(height: 8),
-        PetTodayCard(walk: walk, onWalk: () => _go(PetWalkPage(complex: c)), onKids: () => _go(const PetKidsPage()), onGuide: () => _go(PetGuidePage(complex: c))),
-        const SizedBox(height: 14),
-        ContestCard(complex: c),
-        const SizedBox(height: 24),
+        const SizedBox(height: 22),
         GuideToday(complex: c),
         const SizedBox(height: 24),
         PetTalkStrip(complex: c),
@@ -130,9 +131,10 @@ class _PetHubState extends State<PetHub> {
       ('lost', '실종·구조', '우리 동네', () => PetLostPage(complex: c)),
       ('funeral', '장례식장', '허가 업체', () => PetFuneralPage(complex: c)),
     ];
+    if (widget.asHome) return _homePage(context, c, cnt);
     final body = RefreshIndicator(
         onRefresh: _load,
-        child: ListView(padding: EdgeInsets.fromLTRB(kPad, widget.asHome ? 4 : 16, kPad, 30), children: widget.asHome ? _castle(c, cnt) : [
+        child: ListView(padding: const EdgeInsets.fromLTRB(kPad, 16, kPad, 30), children: [
           PetTodayCard(
               walk: walk,
               onWalk: () => _go(PetWalkPage(complex: c)),
@@ -186,53 +188,118 @@ class _PetHubState extends State<PetHub> {
           Text('${c.name} 둘레 3km 기준 (드문 칸은 8km) · 소상공인 상가정보·인허가 자료', style: T.tiny),
         ]),
       );
-    if (!widget.asHome) return DetailPage(title: '우리 동네 반려동물', icon: 'pet', white: false, body: body);
+    return DetailPage(title: '우리 동네 반려동물', icon: 'pet', white: false, body: body);
+  }
+
+  // 멍냥캐슬 홈 (대표님 12-02): 홈페이지처럼 맨 위에 그림 배경을 화면 끝까지 깔고 그 위에 머리 줄.
+  // 그림은 휴대폰 화면 높이의 5분의 2쯤, 아래 끝은 바탕색으로 풀려 이음매 없음. 목록과 함께 스크롤됨.
+  Widget _homePage(BuildContext context, Complex c, String Function(PetKind) cnt) {
     final h = widget.home ?? c;
+    final mq = MediaQuery.of(context);
     return Scaffold(
-      backgroundColor: kBg,
-      body: SafeArea(
-        bottom: false,
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 720),
-            child: Column(children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(kPad, 12, kPad, 4),
-                child: Row(children: [
-                  const Text.rich(
-                    TextSpan(children: [
-                      TextSpan(text: '멍냥', style: TextStyle(fontWeight: FontWeight.w800)),
-                      TextSpan(text: '캐슬', style: TextStyle(fontWeight: FontWeight.w300)),
-                    ]),
-                    style: TextStyle(fontSize: 22, letterSpacing: -0.9, height: 1.1, color: kInk),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Align(
-                      alignment: Alignment.centerLeft,
-                      child: InkWell(
-                        borderRadius: BorderRadius.circular(8),
-                        onTap: () => pickTown(context),
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 2),
-                          child: Row(mainAxisSize: MainAxisSize.min, children: [
-                            Flexible(child: Text(h.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12.5, color: kSub, fontWeight: FontWeight.w600, letterSpacing: -0.3))),
-                            const Icon(Icons.keyboard_arrow_down_rounded, size: 17, color: kSub),
-                          ]),
-                        ),
-                      ),
+      backgroundColor: kCastleBg,
+      body: RefreshIndicator(
+        onRefresh: _load,
+        edgeOffset: mq.padding.top,
+        child: LayoutBuilder(builder: (context, box) {
+          final w = box.maxWidth;
+          // 그림 높이: 가로 비율(9:8)대로 하되 화면 높이 42% 를 넘지 않게
+          final ih = (w * 8 / 9).clamp(260.0, box.maxHeight * 0.42);
+          return ListView(padding: EdgeInsets.zero, children: [
+            SizedBox(
+              height: ih + mq.padding.top * 0.4,
+              child: Stack(children: [
+                Positioned.fill(child: CastleLive(height: ih)),
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  top: mq.padding.top,
+                  child: Center(
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 720),
+                      child: Padding(padding: const EdgeInsets.fromLTRB(kPad, 12, kPad, 4), child: _HomeHead(h: h)),
                     ),
                   ),
-                  BaseSwitch(home: h, compact: true),
-                ]),
+                ),
+              ]),
+            ),
+            Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 720),
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(kPad, 0, kPad, 30),
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: _castle(c, cnt)),
+                ),
               ),
-              Expanded(child: body),
-            ]),
-          ),
-        ),
+            ),
+          ]);
+        }),
       ),
     );
   }
+}
+
+// 홈 머리 줄: 앱 이름 · 우리 동네 · 집/현위치 단추 (그림 위 하늘 자리에 올라감)
+class _HomeHead extends StatelessWidget {
+  final Complex h;
+  const _HomeHead({required this.h});
+  @override
+  Widget build(BuildContext context) => Row(children: [
+        const Text.rich(
+          TextSpan(children: [
+            TextSpan(text: '멍냥', style: TextStyle(fontWeight: FontWeight.w800)),
+            TextSpan(text: '캐슬', style: TextStyle(fontWeight: FontWeight.w300)),
+          ]),
+          style: TextStyle(fontSize: 22, letterSpacing: -0.9, height: 1.1, color: kInk),
+        ),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Align(
+            alignment: Alignment.centerLeft,
+            child: InkWell(
+              borderRadius: BorderRadius.circular(8),
+              onTap: () => pickTown(context),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 2),
+                child: Row(mainAxisSize: MainAxisSize.min, children: [
+                  Flexible(child: Text(h.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12.5, color: kSub, fontWeight: FontWeight.w600, letterSpacing: -0.3))),
+                  const Icon(Icons.keyboard_arrow_down_rounded, size: 17, color: kSub),
+                ]),
+              ),
+            ),
+          ),
+        ),
+        BaseSwitch(home: h, compact: true),
+      ]);
+}
+
+// 홈 맨 위 성 그림 — 힉스필드로 그린 그림을 움직이는 그림(강아지 꼬리·고양이·깃발·구름이 살짝)으로.
+// 움직이는 그림이 뜨기 전엔 정지 그림을 그대로 보여 줘 빈 화면이 없음. 그림 바탕색 = kCastleBg 라 이음매 없음
+const kCastleBg = Color(0xFFFCF2E1);
+
+class CastleLive extends StatelessWidget {
+  final double height;
+  const CastleLive({super.key, required this.height});
+  @override
+  Widget build(BuildContext context) => Align(
+        alignment: Alignment.bottomCenter,
+        child: SizedBox(
+          height: height,
+          width: double.infinity,
+          child: Stack(fit: StackFit.expand, children: [
+            artImage('assets/art/castle_hero.jpg', fit: BoxFit.cover, alignment: Alignment.bottomCenter),
+            Image.asset(
+              'assets/art/castle_live.webp',
+              fit: BoxFit.cover,
+              alignment: Alignment.bottomCenter,
+              filterQuality: FilterQuality.medium,
+              gaplessPlayback: true,
+              frameBuilder: (_, child, frame, sync) => frame == null && !sync ? const SizedBox.shrink() : child,
+              errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+            ),
+          ]),
+        ),
+      );
 }
 
 // 맨 위 「오늘의 반려 생활」 — 단지 홈 맨 위 카드처럼 몇 가지 정보를 한눈에 (대표님 11-26)
@@ -242,7 +309,8 @@ class PetTodayCard extends StatelessWidget {
   final VoidCallback onWalk, onKids, onGuide;
   final String? head; // 맨 위 작은 글 앞머리 (홈 배너: 「우리 동네 반려동물」)
   final bool light; // 홈 배너: 흰 카드 (맨 위 파랑 카드와 겹쳐 무겁지 않게)
-  const PetTodayCard({super.key, required this.walk, required this.onWalk, required this.onKids, required this.onGuide, this.head, this.light = false});
+  final bool bare; // 멍냥캐슬 홈 (12-02): 상자 틀 없이 성 그림 아래 바탕에 바로
+  const PetTodayCard({super.key, required this.walk, required this.onWalk, required this.onKids, required this.onGuide, this.head, this.light = false, this.bare = false});
 
   static const _wd = ['월', '화', '수', '목', '금', '토', '일'];
 
@@ -288,7 +356,7 @@ class PetTodayCard extends StatelessWidget {
       ('우리 아이', kidVal, kidSub, onKids),
     ];
 
-    if (!light) return _hero(context, now, j, best, cats, f, t, dust, kidVal, kidSub);
+    if (!light) return _hero(context, now, j, best, cats, f, t, dust, kidVal, kidSub, bare: bare);
     return Container(
       decoration: light
           ? cardBox(r: 20)
@@ -334,7 +402,7 @@ class PetTodayCard extends StatelessWidget {
 
   // 테마 첫 화면 맨 위 — 대표님 시안 (11-26): 강아지·고양이 배경 그림 + 큰 한 줄 + 추천 시간 알약 + 색 칸 넷
   static const _say = ['좋아요!', '괜찮아요', '짧게만 해요', '쉬어 가요'];
-  Widget _hero(BuildContext context, DateTime now, WalkJudge? j, (DateTime, DateTime, int)? best, bool cats, double? f, double? t, String dust, String kidVal, String kidSub) {
+  Widget _hero(BuildContext context, DateTime now, WalkJudge? j, (DateTime, DateTime, int)? best, bool cats, double? f, double? t, String dust, String kidVal, String kidSub, {bool bare = false}) {
     final String lead, hot, pill;
     if (cats) {
       lead = '오늘도 사냥 놀이 ';
@@ -356,6 +424,52 @@ class PetTodayCard extends StatelessWidget {
       _HeroStat(Icons.air_rounded, '미세먼지', dust.isEmpty ? '-' : dust, '', const Color(0xFFFFFFFF), dustLv >= 3 ? const Color(0xFFE5484D) : kPoint, onWalk),
       _HeroStat(Icons.medical_services_outlined, '우리 아이', kidVal, kidSub, const Color(0xFFF1EEFD), const Color(0xFF6D4AE0), onKids),
     ];
+    if (bare) {
+      return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        InkWell(
+          borderRadius: BorderRadius.circular(12),
+          onTap: cats ? onGuide : onWalk,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(4, 0, 4, 14),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text('${head ?? '오늘의 반려 생활'} · ${now.month}월 ${now.day}일 ${_wd[now.weekday - 1]}요일',
+                  maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, color: Color(0xFF8A6A3E), fontWeight: FontWeight.w600, letterSpacing: -0.2)),
+              const SizedBox(height: 6),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
+                  Text(lead, style: const TextStyle(fontSize: 25, fontWeight: FontWeight.w300, color: kInk, letterSpacing: -1, height: 1.2)),
+                  CustomPaint(
+                    foregroundPainter: _Squiggle(),
+                    child: Padding(
+                      padding: const EdgeInsets.only(bottom: 5),
+                      child: Text(hot, style: const TextStyle(fontSize: 25, fontWeight: FontWeight.w800, color: Color(0xFFE5503C), letterSpacing: -1, height: 1.2)),
+                    ),
+                  ),
+                ]),
+              ),
+              const SizedBox(height: 10),
+              Container(
+                padding: const EdgeInsets.fromLTRB(10, 5, 14, 5),
+                decoration: BoxDecoration(borderRadius: BorderRadius.circular(20), color: Colors.white, boxShadow: kShadow),
+                child: Row(mainAxisSize: MainAxisSize.min, children: [
+                  const Icon(Icons.schedule_rounded, size: 13, color: kPoint),
+                  const SizedBox(width: 5),
+                  Flexible(child: Text(pill, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 11.5, color: kPoint, fontWeight: FontWeight.w700))),
+                ]),
+              ),
+            ]),
+          ),
+        ),
+        Row(children: [
+          for (var i = 0; i < cards.length; i++) ...[
+            if (i > 0) const SizedBox(width: 7),
+            Expanded(child: DecoratedBox(decoration: BoxDecoration(borderRadius: BorderRadius.circular(14), boxShadow: kShadow), child: cards[i])),
+          ],
+        ]),
+      ]);
+    }
     return Container(
       decoration: BoxDecoration(
         gradient: const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFFFFE085), Color(0xFFFFD15C)]),
