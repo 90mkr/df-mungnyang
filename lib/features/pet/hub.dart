@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 // 우리 동네 반려동물 — 테마 첫 화면 (대표님 11-25: 위에 탭을 늘어놓지 말고, 안에 앱 목록처럼 칸을 한 번 더)
 // 맨 위: 「오늘의 반려 생활」 카드 (산책·체감·미세먼지·우리 아이 할 일, 대표님 11-26) · 응급 병원은 칸 목록 아래 한 줄
 // 그 아래: 칸 목록 (칸마다 독립 전문 화면) · 우리 아이 줄 · 서버 배너 (web/data/pet/promo.json, 앱 업데이트 없이 바꿈)
@@ -204,7 +205,9 @@ class _PetHubState extends State<PetHub> {
         child: LayoutBuilder(builder: (context, box) {
           final w = box.maxWidth;
           // 그림 높이: 가로 비율(9:8)대로 하되 화면 높이 42% 를 넘지 않게
-          final ih = (w * 8 / 9).clamp(260.0, box.maxHeight * 0.42);
+          // (12-02) 작은 휴대폰(360×640)에선 42% 가 260 보다 작아 clamp 가 터져 홈이 회색으로 나왔음 → 위 끝을 아래 끝보다 작지 않게
+          final top = math.max(box.maxHeight * 0.42, 200.0);
+          final ih = (w * 8 / 9).clamp(200.0, top);
           return ListView(padding: EdgeInsets.zero, children: [
             SizedBox(
               height: ih + mq.padding.top * 0.4,
