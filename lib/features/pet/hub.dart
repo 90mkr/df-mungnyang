@@ -422,10 +422,10 @@ class PetTodayCard extends StatelessWidget {
     }
     final dustLv = walk?.dust ?? 0;
     final cards = <_HeroStat>[
-      _HeroStat(Icons.directions_walk_rounded, '산책', j == null ? '-' : kWalkShort[j.level], best == null ? '' : _bestShort(best), const Color(0xFFE8F8EE), j == null || j.level == 0 ? const Color(0xFF16A34A) : (j.level >= 2 ? const Color(0xFFE5484D) : const Color(0xFFD97706)), onWalk),
-      _HeroStat(Icons.thermostat_rounded, '체감', f == null ? '-' : '${f.round()}℃', t == null ? '' : '기온 ${t.round()}℃', const Color(0xFFFDEEF0), const Color(0xFFE5484D), onWalk),
-      _HeroStat(Icons.air_rounded, '미세먼지', dust.isEmpty ? '-' : dust, '', const Color(0xFFFFFFFF), dustLv >= 3 ? const Color(0xFFE5484D) : kPoint, onWalk),
-      _HeroStat(Icons.medical_services_outlined, '우리 아이', kidVal, kidSub, const Color(0xFFF1EEFD), const Color(0xFF6D4AE0), onKids),
+      _HeroStat(Icons.directions_walk_rounded, '산책', j == null ? '-' : kWalkShort[j.level], best == null ? '' : _bestShort(best), Colors.white, j == null || j.level == 0 ? const Color(0xFF16A34A) : (j.level >= 2 ? const Color(0xFFE5484D) : const Color(0xFFD97706)), onWalk),
+      _HeroStat(Icons.thermostat_rounded, '체감', f == null ? '-' : '${f.round()}℃', t == null ? '' : '기온 ${t.round()}℃', Colors.white, const Color(0xFFE5484D), onWalk),
+      _HeroStat(Icons.air_rounded, '미세먼지', dust.isEmpty ? '-' : dust, '', Colors.white, dustLv >= 3 ? const Color(0xFFE5484D) : kPoint, onWalk),
+      _HeroStat(Icons.medical_services_outlined, '우리 아이', kidVal, kidSub, Colors.white, const Color(0xFF6D4AE0), onKids),
     ];
     if (bare) {
       return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -587,7 +587,14 @@ class _HeroStat extends StatelessWidget {
   final VoidCallback onTap;
   const _HeroStat(this.icon, this.label, this.value, this.sub, this.bg, this.color, this.onTap);
   @override
-  Widget build(BuildContext context) => Material(
+  // 12-03 대표님: 칸마다 옅은 색이면 크림 바탕에 묻혀 안 보임 → 모두 흰 상자 + 옅은 선 + 옅은 그림자 (색은 아이콘·값에만)
+  Widget build(BuildContext context) => DecoratedBox(
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: const Color(0xFFF0E3CB)),
+          boxShadow: [BoxShadow(color: const Color(0xFF8A5A12).withValues(alpha: 0.08), blurRadius: 10)],
+        ),
+        child: Material(
         color: bg,
         borderRadius: BorderRadius.circular(14),
         child: InkWell(
@@ -612,6 +619,7 @@ class _HeroStat extends StatelessWidget {
             ]),
           ),
         ),
+      ),
       );
 }
 
