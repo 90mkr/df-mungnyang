@@ -7,6 +7,7 @@
 //   cat 은 규칙에 있는 값만 써서 말머리를 나타냄: free 자랑·수다 / news 질문 / rec 병원·가게 후기 / share 나눔 / lost 실종·목격
 //   스티커 댓글은 본문을 ':emo:<스티커 id>:' 로 저장 → 화면에서 그림으로
 import 'dart:convert';
+import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:cloud_firestore/cloud_firestore.dart' as fs;
@@ -159,7 +160,11 @@ Future<void> pickAv(BuildContext context) async {
 }
 
 // ---------------- 공감 (스티커 다섯 가지 · 서버 규칙에 있는 이름만) ----------------
-const kReacts = [('like', '좋아요', 'd_love'), ('lol', '웃겨요', 'c_lol'), ('wow', '놀라워요', 'd_wow'), ('sad', '슬퍼요', 'c_sad'), ('cheer', '응원해요', 'd_party')];
+// 12-03: 그림은 가는 선 평면(ReactIcon) · 앞 다섯은 서버 규칙에 있음, 뒤 셋(귀여워요·고마워요·토닥토닥)은 규칙 게시 뒤 열림
+const kReacts = [
+  ('like', '좋아요', ''), ('cute', '귀여워요', ''), ('lol', '웃겨요', ''), ('wow', '놀라워요', ''),
+  ('thanks', '고마워요', ''), ('hug', '토닥토닥', ''), ('sad', '슬퍼요', ''), ('cheer', '응원해요', ''),
+];
 
 String? stickerOf(String body) {
   final m = RegExp(r'^:emo:([cd]_[a-z]+):$').firstMatch(body.trim());
@@ -557,7 +562,7 @@ class _TalkRow extends StatelessWidget {
             Row(children: [
               Flexible(child: Text([p.name, if (dong.isNotEmpty) dong, ago(p.at)].join(' · '), maxLines: 1, overflow: TextOverflow.ellipsis, style: T.tiny)),
               if (p.views > 0) Text('  조회 ${p.views}', style: T.tiny),
-              if (p.reactTotal > 0) ...[const SizedBox(width: 6), const Emo('d_love', size: 14), Text(' ${p.reactTotal}', style: T.tiny)],
+              if (p.reactTotal > 0) ...[const SizedBox(width: 6), const ReactIcon('like', size: 14), Text(' ${p.reactTotal}', style: T.tiny)],
             ]),
           ]),
         ),
@@ -871,7 +876,7 @@ class _PostPageState extends State<_PostPage> {
     HapticFeedback.selectionClick();
     final n = await talkToggleReact(p, k);
     if (n == null) {
-      if (mounted) toast(context, '잠시 뒤 다시 눌러 주세요');
+      if (mounted) toast(context, const {'cute', 'thanks', 'hug'}.contains(k) ? '이 공감은 곧 열려요. 다른 공감을 눌러 주세요' : '잠시 뒤 다시 눌러 주세요');
       return;
     }
     if (mounted) {
@@ -972,14 +977,20 @@ class _PostPageState extends State<_PostPage> {
             ],
             const SizedBox(height: 18),
             // 공감 스티커 다섯 (12-03) — 누르면 통통 튐
-            Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-              for (final (k, label, emo) in kReacts)
+            GridView.count(
+              crossAxisCount: 4,
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              mainAxisSpacing: 4,
+              crossAxisSpacing: 4,
+              childAspectRatio: 1.15,
+              children: [
+              for (final (k, label, _) in kReacts)
                 InkWell(
                   borderRadius: BorderRadius.circular(12),
                   onTap: () => _react(k),
                   child: AnimatedContainer(
                     duration: const Duration(milliseconds: 200),
-                    width: 60,
                     padding: const EdgeInsets.symmetric(vertical: 6),
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(12),
@@ -987,7 +998,7 @@ class _PostPageState extends State<_PostPage> {
                       border: Border.all(color: mine == k ? kPoint : Colors.transparent),
                     ),
                     child: Column(children: [
-                      AnimatedScale(scale: mine == k ? 1.15 : 1, duration: const Duration(milliseconds: 220), curve: Curves.easeOutBack, child: Emo(emo, size: 38)),
+                      AnimatedScale(scale: mine == k ? 1.15 : 1, duration: const Duration(milliseconds: 220), curve: Curves.easeOutBack, child: ReactIcon(k, size: 38, on: mine == k)),
                       const SizedBox(height: 2),
                       Text((p.reacts[k] ?? 0) > 0 ? '${p.reacts[k]}' : label, style: TextStyle(fontSize: 10.5, color: mine == k ? kInk : kSub, fontWeight: mine == k ? FontWeight.w800 : FontWeight.w500)),
                     ]),
@@ -1021,7 +1032,7 @@ class _PostPageState extends State<_PostPage> {
             InkWell(
               borderRadius: BorderRadius.circular(20),
               onTap: () => setState(() => picker = !picker),
-              child: Padding(padding: const EdgeInsets.all(2), child: Opacity(opacity: picker ? 1 : 0.9, child: Emo(picker ? 'd_wow' : 'c_wow', size: 36))),
+              child: Padding(padding: const EdgeInsets.all(2), child: ReactIcon(picker ? 'wow' : 'lol', size: 32, on: picker)),
             ),
             const SizedBox(width: 6),
             Expanded(
@@ -1282,4 +1293,185 @@ class _WritePageState extends State<_WritePage> {
       ]),
     );
   }
+}
+
+// ---------------- 공감 아이콘 (12-03 대표님: 3D 동물은 프로필에만 · 공감은 가는 선 평면 그림, 익살스럽게) ----------------
+class ReactIcon extends StatelessWidget {
+  final String kind; // like · lol · wow · sad · cheer
+  final double size;
+  final bool on;
+  const ReactIcon(this.kind, {super.key, this.size = 36, this.on = false});
+  @override
+  Widget build(BuildContext context) => CustomPaint(size: Size.square(size), painter: _ReactPainter(kind, on));
+}
+
+class _ReactPainter extends CustomPainter {
+  final String kind;
+  final bool on;
+  _ReactPainter(this.kind, this.on);
+
+  static const _face = Color(0xFFFFE3A0); // 버터 노랑
+  static const _faceOn = Color(0xFFFFD36B);
+  static const _cheek = Color(0xFFFFB3A0);
+  static const _heart = Color(0xFFFFB2A6);
+  static const _heartOn = Color(0xFFFF8E7E);
+
+  @override
+  void paint(Canvas cv, Size s) {
+    final u = s.width / 40; // 40칸 기준으로 그림
+    final ln = Paint()
+      ..color = kInk
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.5 * u.clamp(0.6, 1.4)
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+    final fill = Paint()..style = PaintingStyle.fill;
+    Offset o(double x, double y) => Offset(x * u, y * u);
+
+    void face({double cy = 21}) {
+      cv.drawCircle(o(20, cy), 15 * u, fill..color = on ? _faceOn : _face);
+      cv.drawCircle(o(20, cy), 15 * u, ln);
+    }
+
+    void cheeks(double y) {
+      cv.drawOval(Rect.fromCenter(center: o(11, y), width: 5 * u, height: 3 * u), fill..color = _cheek);
+      cv.drawOval(Rect.fromCenter(center: o(29, y), width: 5 * u, height: 3 * u), fill..color = _cheek);
+    }
+
+    switch (kind) {
+      case 'like': // 볼 빨간 하트가 윙크
+        final h = Path()
+          ..moveTo(20 * u, 34 * u)
+          ..cubicTo(6 * u, 25 * u, 3 * u, 16 * u, 8 * u, 10 * u)
+          ..cubicTo(12 * u, 5 * u, 18 * u, 7 * u, 20 * u, 12 * u)
+          ..cubicTo(22 * u, 7 * u, 28 * u, 5 * u, 32 * u, 10 * u)
+          ..cubicTo(37 * u, 16 * u, 34 * u, 25 * u, 20 * u, 34 * u)
+          ..close();
+        cv.drawPath(h, fill..color = on ? _heartOn : _heart);
+        cv.drawPath(h, ln);
+        cv.drawCircle(o(15, 17), 1.4 * u, fill..color = kInk);
+        cv.drawPath(Path()..moveTo(23 * u, 17 * u)..quadraticBezierTo(25 * u, 15 * u, 27 * u, 17 * u), ln); // 윙크
+        cv.drawPath(Path()..moveTo(16.5 * u, 22 * u)..quadraticBezierTo(20 * u, 25.5 * u, 23.5 * u, 22 * u), ln);
+        // 반짝
+        cv.drawLine(o(33, 4), o(35, 2), ln);
+        cv.drawLine(o(36, 7), o(38.5, 6), ln);
+      case 'lol': // 눈 질끈 + 입 크게 + 눈물 찔끔
+        face();
+        cv.drawPath(Path()..moveTo(11 * u, 16 * u)..lineTo(15 * u, 18 * u)..lineTo(11 * u, 20 * u), ln);
+        cv.drawPath(Path()..moveTo(29 * u, 16 * u)..lineTo(25 * u, 18 * u)..lineTo(29 * u, 20 * u), ln);
+        final m = Path()
+          ..moveTo(12 * u, 24 * u)
+          ..lineTo(28 * u, 24 * u)
+          ..quadraticBezierTo(27 * u, 33 * u, 20 * u, 33 * u)
+          ..quadraticBezierTo(13 * u, 33 * u, 12 * u, 24 * u)
+          ..close();
+        cv.drawPath(m, fill..color = Colors.white);
+        cv.drawPath(m, ln);
+        cv.drawPath(Path()..moveTo(16 * u, 31 * u)..quadraticBezierTo(20 * u, 28 * u, 24 * u, 31 * u), Paint()..color = _cheek);
+        for (final x in [4.5, 35.5]) {
+          final t = Path()
+            ..moveTo(x * u, 15 * u)
+            ..quadraticBezierTo((x - 2.5) * u, 19.5 * u, x * u, 20.5 * u)
+            ..quadraticBezierTo((x + 2.5) * u, 19.5 * u, x * u, 15 * u);
+          cv.drawPath(t, fill..color = const Color(0xFFBFE3F5));
+          cv.drawPath(t, ln);
+        }
+      case 'wow': // 눈 동그랗게 + 눈썹 번쩍 + 입 「오」
+        face();
+        for (final x in [14.0, 26.0]) {
+          cv.drawCircle(o(x, 18), 3.6 * u, fill..color = Colors.white);
+          cv.drawCircle(o(x, 18), 3.6 * u, ln);
+          cv.drawCircle(o(x, 18.6), 1.5 * u, fill..color = kInk);
+        }
+        cv.drawPath(Path()..moveTo(10 * u, 11 * u)..quadraticBezierTo(13 * u, 8.5 * u, 17 * u, 10 * u), ln);
+        cv.drawPath(Path()..moveTo(23 * u, 10 * u)..quadraticBezierTo(27 * u, 8.5 * u, 30 * u, 11 * u), ln);
+        cv.drawOval(Rect.fromCenter(center: o(20, 28.5), width: 5.5 * u, height: 7 * u), fill..color = kInk);
+        // 놀람 줄
+        cv.drawLine(o(3, 7), o(6, 9), ln);
+        cv.drawLine(o(37, 7), o(34, 9), ln);
+        cv.drawLine(o(20, 1), o(20, 3.5), ln);
+      case 'sad': // 처진 눈썹 + 삐죽 입 + 눈물 줄줄
+        face();
+        cv.drawLine(o(10, 13.5), o(16, 11.5), ln);
+        cv.drawLine(o(30, 13.5), o(24, 11.5), ln);
+        cv.drawPath(Path()..moveTo(11 * u, 19 * u)..quadraticBezierTo(14 * u, 17 * u, 17 * u, 19 * u), ln);
+        cv.drawPath(Path()..moveTo(23 * u, 19 * u)..quadraticBezierTo(26 * u, 17 * u, 29 * u, 19 * u), ln);
+        cv.drawPath(Path()..moveTo(15 * u, 29 * u)..quadraticBezierTo(17.5 * u, 26 * u, 20 * u, 28 * u)..quadraticBezierTo(22.5 * u, 26 * u, 25 * u, 29 * u), ln);
+        final t = Path()
+          ..moveTo(12 * u, 21 * u)
+          ..quadraticBezierTo(8.5 * u, 27 * u, 11 * u, 29.5 * u)
+          ..quadraticBezierTo(14.5 * u, 30 * u, 12 * u, 21 * u);
+        cv.drawPath(t, fill..color = const Color(0xFFBFE3F5));
+        cv.drawPath(t, ln);
+      case 'cute': // 별 눈 + 고양이 입(ω) + 볼 빨강
+        face();
+        for (final x in [14.0, 26.0]) {
+          final st = Path();
+          for (var i = 0; i < 10; i++) {
+            final r = (i.isEven ? 4.2 : 1.8) * u;
+            final a = -math.pi / 2 + i * math.pi / 5;
+            final pt = Offset(x * u + r * math.cos(a), 17.5 * u + r * math.sin(a));
+            i == 0 ? st.moveTo(pt.dx, pt.dy) : st.lineTo(pt.dx, pt.dy);
+          }
+          st.close();
+          cv.drawPath(st, fill..color = _heartOn);
+          cv.drawPath(st, ln);
+        }
+        cheeks(24);
+        cv.drawPath(Path()..moveTo(15.5 * u, 26 * u)..quadraticBezierTo(17.75 * u, 29.5 * u, 20 * u, 26 * u)..quadraticBezierTo(22.25 * u, 29.5 * u, 24.5 * u, 26 * u), ln);
+        cv.drawLine(o(3, 10), o(5.5, 12), ln);
+        cv.drawLine(o(37, 10), o(34.5, 12), ln);
+      case 'thanks': // 눈웃음 + 꽃 한 송이 건네기
+        face(cy: 20);
+        cv.drawPath(Path()..moveTo(11 * u, 18 * u)..quadraticBezierTo(14 * u, 15 * u, 17 * u, 18 * u), ln);
+        cv.drawPath(Path()..moveTo(23 * u, 18 * u)..quadraticBezierTo(26 * u, 15 * u, 29 * u, 18 * u), ln);
+        cheeks(22);
+        cv.drawPath(Path()..moveTo(16 * u, 24 * u)..quadraticBezierTo(20 * u, 27.5 * u, 24 * u, 24 * u), ln);
+        cv.drawLine(o(31, 38), o(33, 29), ln);
+        for (var i = 0; i < 5; i++) {
+          final a = i * math.pi * 2 / 5 - math.pi / 2;
+          cv.drawCircle(Offset(33 * u + 2.6 * u * math.cos(a), 26 * u + 2.6 * u * math.sin(a)), 1.9 * u, fill..color = _heart);
+        }
+        cv.drawCircle(o(33, 26), 1.5 * u, fill..color = _faceOn);
+        cv.drawCircle(o(33, 26), 4.4 * u, ln..strokeWidth = ln.strokeWidth * 0.8);
+        ln.strokeWidth = ln.strokeWidth / 0.8;
+      case 'hug': // 머리 위에서 토닥이는 손
+        face(cy: 23);
+        cv.drawPath(Path()..moveTo(12 * u, 22 * u)..quadraticBezierTo(15 * u, 24 * u, 18 * u, 22 * u), ln);
+        cv.drawPath(Path()..moveTo(22 * u, 22 * u)..quadraticBezierTo(25 * u, 24 * u, 28 * u, 22 * u), ln);
+        cheeks(27);
+        cv.drawPath(Path()..moveTo(17.5 * u, 29.5 * u)..quadraticBezierTo(20 * u, 31.5 * u, 22.5 * u, 29.5 * u), ln);
+        final hand = RRect.fromRectAndRadius(Rect.fromLTWH(13 * u, 3 * u, 14 * u, 7 * u), Radius.circular(3.5 * u));
+        cv.drawRRect(hand, fill..color = Colors.white);
+        cv.drawRRect(hand, ln);
+        cv.drawLine(o(17, 3.5), o(17, 6), ln);
+        cv.drawLine(o(20.5, 3.5), o(20.5, 6), ln);
+        cv.drawLine(o(31, 5), o(34, 4), ln);
+        cv.drawLine(o(31, 8.5), o(34.5, 9), ln);
+      case 'cheer': // 고깔 쓰고 「삑」 부는 얼굴
+        face(cy: 23);
+        final hat = Path()
+          ..moveTo(11 * u, 11 * u)
+          ..lineTo(18 * u, 1.5 * u)
+          ..lineTo(23 * u, 9.5 * u)
+          ..close();
+        cv.drawPath(hat, fill..color = _heart);
+        cv.drawPath(hat, ln);
+        cv.drawCircle(o(18, 1.8), 1.8 * u, fill..color = _faceOn);
+        cv.drawCircle(o(18, 1.8), 1.8 * u, ln);
+        cv.drawPath(Path()..moveTo(12 * u, 20 * u)..quadraticBezierTo(15 * u, 17.5 * u, 18 * u, 20 * u), ln);
+        cv.drawPath(Path()..moveTo(22 * u, 20 * u)..quadraticBezierTo(25 * u, 17.5 * u, 28 * u, 20 * u), ln);
+        cheeks(25);
+        // 피리
+        cv.drawLine(o(20, 28), o(30, 31), ln);
+        cv.drawPath(Path()..moveTo(30 * u, 31 * u)..quadraticBezierTo(37 * u, 30 * u, 36 * u, 35 * u)..quadraticBezierTo(33 * u, 37 * u, 32 * u, 34 * u), ln);
+        // 꽃가루
+        cv.drawLine(o(33, 18), o(36, 16), ln);
+        cv.drawCircle(o(36, 23), 1.2 * u, fill..color = _heartOn);
+        cv.drawCircle(o(4, 21), 1.2 * u, fill..color = _faceOn);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_ReactPainter o) => o.kind != kind || o.on != on;
 }
