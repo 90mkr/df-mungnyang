@@ -7,6 +7,7 @@ import 'icons.dart';
 import 'theme.dart';
 import 'ui.dart';
 import 'town_pick.dart';
+import '../features/pet/talk.dart' show MyFace, pickAv;
 
 class MeTab extends StatelessWidget {
   const MeTab({super.key});
@@ -32,7 +33,8 @@ class MeTab extends StatelessWidget {
                       decoration: cardBox(),
                       padding: const EdgeInsets.all(16),
                       child: Row(children: [
-                        const LineIcon('me', size: 40),
+                        // 12-03: 로그인하면 프로필 그림 (누르면 바꾸기)
+                        u == null ? const LineIcon('me', size: 40) : InkWell(customBorder: const CircleBorder(), onTap: () => pickAv(context), child: const MyFace(size: 44)),
                         const SizedBox(width: 12),
                         Expanded(
                           child: u == null
@@ -44,6 +46,7 @@ class MeTab extends StatelessWidget {
                               : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                                   Text(myName, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
                                   Text(u.email ?? '', style: T.small),
+                                  InkWell(onTap: () => pickAv(context), child: const Padding(padding: EdgeInsets.only(top: 3), child: Text('프로필 그림 바꾸기', style: TextStyle(fontSize: 12, color: kSub, fontWeight: FontWeight.w600)))),
                                 ]),
                         ),
                         if (u == null)

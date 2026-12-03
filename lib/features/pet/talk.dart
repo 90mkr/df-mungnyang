@@ -49,6 +49,118 @@ String avatarOf(String uid) {
   return kEmoIds[h % kEmoIds.length];
 }
 
+// ---------------- 프로필 그림 (12-03 대표님: 니즈콕처럼 골라서 씀) ----------------
+// 동물 친구 16개(니즈콕과 같은 그림) + 냥이·멍이 스티커 28개 중에서 고름 · 이 휴대폰에 저장
+// 글·댓글을 쓸 때 'av' 칸에 함께 저장 → 다른 이웃 화면에도 같은 그림
+const kAvAnimals = 16;
+final kAvIds = [for (var i = 0; i < kAvAnimals; i++) 'av_${i.toString().padLeft(2, '0')}', ...kEmoIds];
+bool isAv(String id) => kAvIds.contains(id);
+final myAvTick = ValueNotifier<String>('');
+Future<String> myAv() async {
+  if (myAvTick.value.isNotEmpty) return myAvTick.value;
+  final v = await prefGet('talk.av') ?? '';
+  if (isAv(v)) myAvTick.value = v;
+  return myAvTick.value;
+}
+
+String myFace() => myAvTick.value.isNotEmpty ? myAvTick.value : avatarOf(me?.uid ?? '');
+Future<void> setMyAv(String id) async {
+  myAvTick.value = id;
+  await prefSet('talk.av', id);
+}
+
+/// 프로필 그림 한 개 — 동물 친구는 둥근 크림 바탕, 스티커는 그대로
+class Face extends StatelessWidget {
+  final String id;
+  final double size;
+  const Face(this.id, {super.key, this.size = 40});
+  @override
+  Widget build(BuildContext context) => id.startsWith('av_')
+      ? Container(
+          width: size,
+          height: size,
+          decoration: const BoxDecoration(color: Color(0xFFFFF6E3), shape: BoxShape.circle),
+          clipBehavior: Clip.antiAlias,
+          child: Image.asset('assets/art/$id.png', fit: BoxFit.cover, filterQuality: FilterQuality.medium),
+        )
+      : Emo(id, size: size);
+}
+
+/// 내 프로필 그림 (바꾸면 바로 바뀜)
+class MyFace extends StatelessWidget {
+  final double size;
+  const MyFace({super.key, this.size = 30});
+  @override
+  Widget build(BuildContext context) => FutureBuilder<String>(
+        future: myAv(),
+        builder: (_, __) => ValueListenableBuilder<String>(valueListenable: myAvTick, builder: (_, __, ___) => Face(myFace(), size: size)),
+      );
+}
+
+/// 프로필 그림 고르는 창
+Future<void> pickAv(BuildContext context) async {
+  await myAv();
+  if (!context.mounted) return;
+  final cur = myFace();
+  Widget grid(BuildContext ctx, Iterable<String> ids) => GridView.count(
+        shrinkWrap: true,
+        physics: const NeverScrollableScrollPhysics(),
+        crossAxisCount: 5,
+        mainAxisSpacing: 8,
+        crossAxisSpacing: 8,
+        children: [
+          for (final id in ids)
+            InkWell(
+              customBorder: const CircleBorder(),
+              onTap: () {
+                setMyAv(id);
+                Navigator.pop(ctx);
+              },
+              child: Container(
+                padding: const EdgeInsets.all(3),
+                decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: id == cur ? kPoint : Colors.transparent, width: 2)),
+                child: LayoutBuilder(builder: (_, b) => Face(id, size: b.maxWidth)),
+              ),
+            ),
+        ],
+      );
+  await showModalBottomSheet<void>(
+    context: context,
+    isScrollControlled: true,
+    backgroundColor: Colors.white,
+    shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(18))),
+    builder: (ctx) => ConstrainedBox(
+      constraints: BoxConstraints(maxHeight: MediaQuery.of(ctx).size.height * 0.78),
+      child: SafeArea(
+        top: false,
+        child: ListView(shrinkWrap: true, padding: const EdgeInsets.fromLTRB(20, 18, 20, 16), children: [
+          const Text.rich(TextSpan(children: [
+            TextSpan(text: '내 ', style: TextStyle(fontWeight: FontWeight.w300)),
+            TextSpan(text: '프로필 그림', style: TextStyle(fontWeight: FontWeight.w800)),
+          ]), style: TextStyle(fontSize: 18, letterSpacing: -0.5)),
+          const SizedBox(height: 3),
+          const Text('소통방 글과 댓글 이름 옆에 보여요', style: TextStyle(fontSize: 12.5, color: kSub)),
+          const SizedBox(height: 16),
+          const Text('동물 친구', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800)),
+          const SizedBox(height: 8),
+          grid(ctx, kAvIds.take(kAvAnimals)),
+          const SizedBox(height: 16),
+          const Text('냥이', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800)),
+          const SizedBox(height: 8),
+          grid(ctx, kEmoIds.where((e) => e.startsWith('c_'))),
+          const SizedBox(height: 16),
+          const Text('멍이', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800)),
+          const SizedBox(height: 8),
+          grid(ctx, kEmoIds.where((e) => e.startsWith('d_'))),
+        ]),
+      ),
+    ),
+  );
+}
+
+// ---------------- 공감 (스티커 다섯 가지 · 서버 규칙에 있는 이름만) ----------------
+const kReacts = [('like', '좋아요', 'd_love'), ('lol', '웃겨요', 'c_lol'), ('wow', '놀라워요', 'd_wow'), ('sad', '슬퍼요', 'c_sad'), ('cheer', '응원해요', 'd_party')];
+
 String? stickerOf(String body) {
   final m = RegExp(r'^:emo:([cd]_[a-z]+):$').firstMatch(body.trim());
   return m?.group(1);
@@ -61,7 +173,8 @@ String talkCatName(String id) => kTalkCats.firstWhere((c) => c.$1 == id, orElse:
 
 // ---------------- 방 (구 단위) ----------------
 
-String talkKey(Complex c) => 'p_${c.areaId.split('_').first}';
+// 12-03: 「전국 멍냥톡」 — 전국 반려인 모두 (cid 'p_all')
+String talkKey(Complex c, {bool nation = false}) => nation ? 'p_all' : 'p_${c.areaId.split('_').first}';
 bool hasTalk(Complex c) => c.areaId.isNotEmpty;
 String talkRoomName(Complex c) {
   final a = c.area;
@@ -97,12 +210,20 @@ class TalkPost {
   final String id, cat, title, body, uid, name, area;
   String? get mood => splitMood(body).$1;
   String get text => splitMood(body).$2;
-  String get face => mood ?? avatarOf(uid);
+  String get face => isAv(av) ? av : (mood ?? avatarOf(uid));
   final DateTime at;
   final List<String> photos, thumbs;
   final int comments;
   final bool done;
-  const TalkPost(this.id, this.cat, this.title, this.body, this.uid, this.name, this.area, this.at, this.photos, this.thumbs, this.comments, this.done);
+  final String av; // 프로필 그림 (12-03)
+  final int views;
+  final Map<String, int> reacts;
+  const TalkPost(this.id, this.cat, this.title, this.body, this.uid, this.name, this.area, this.at, this.photos, this.thumbs, this.comments, this.done,
+      {this.av = '', this.views = 0, this.reacts = const {}});
+  int get reactTotal => reacts.values.fold(0, (a, b) => a + b);
+  int get hot => reactTotal * 3 + comments * 2 + views ~/ 5; // 인기순
+  TalkPost copy({bool? done, int? views, Map<String, int>? reacts}) =>
+      TalkPost(id, cat, title, body, uid, name, area, at, photos, thumbs, comments, done ?? this.done, av: av, views: views ?? this.views, reacts: reacts ?? this.reacts);
   bool get mine => me?.uid == uid;
   int get photoCount => photos.isNotEmpty ? photos.length : thumbs.length;
   Uint8List photo(int i) => base64Decode(photos.length > i ? photos[i] : thumbs[i]);
@@ -121,13 +242,17 @@ class TalkPost {
         [for (final x in (d['th'] as List? ?? const [])) '$x'],
         (d['n'] as num?)?.toInt() ?? 0,
         d['done'] == true,
+        av: d['av'] is String ? d['av'] as String : '',
+        views: (d['v'] as num?)?.toInt() ?? 0,
+        reacts: {for (final e in ((d['r'] as Map?) ?? const {}).entries) '${e.key}': (e.value as num?)?.toInt() ?? 0},
       );
 }
 
 class TalkComment {
-  final String id, body, uid, name;
+  final String id, body, uid, name, av;
   final DateTime at;
-  const TalkComment(this.id, this.body, this.uid, this.name, this.at);
+  const TalkComment(this.id, this.body, this.uid, this.name, this.at, [this.av = '']);
+  String get face => isAv(av) ? av : avatarOf(uid);
   bool get mine => me?.uid == uid;
 }
 
@@ -142,10 +267,10 @@ String ago(DateTime t) {
 
 final talkTick = ValueNotifier<int>(0);
 
-Future<List<TalkPost>> talkPosts(Complex c) async {
-  if (!hasTalk(c) || me == null || !await fbReady()) return const [];
+Future<List<TalkPost>> talkPosts(Complex c, {bool nation = false}) async {
+  if ((!nation && !hasTalk(c)) || me == null || !await fbReady()) return const [];
   try {
-    final q = await db.collection('dn_posts').where('cid', isEqualTo: talkKey(c)).limit(300).get();
+    final q = await db.collection('dn_posts').where('cid', isEqualTo: talkKey(c, nation: nation)).limit(300).get();
     return [for (final d in q.docs) TalkPost.of(d.id, d.data())]..sort((a, b) => b.at.compareTo(a.at));
   } catch (e) {
     debugPrint('소통방 읽기 실패: $e');
@@ -153,13 +278,14 @@ Future<List<TalkPost>> talkPosts(Complex c) async {
   }
 }
 
-Future<String?> talkWrite(Complex c, {required String cat, required String title, required String body, required List<Uint8List> photos, required List<Uint8List> thumbs}) async {
+Future<String?> talkWrite(Complex c, {bool nation = false, required String cat, required String title, required String body, required List<Uint8List> photos, required List<Uint8List> thumbs}) async {
   final u = me;
   if (u == null) return '로그인이 필요해요';
   if (!await fbReady()) return '서버에 연결하지 못했어요';
+  await myAv();
   try {
-    await db.collection('dn_posts').add({
-      'cid': talkKey(c),
+    final doc = <String, dynamic>{
+      'cid': talkKey(c, nation: nation),
       'area': c.areaId,
       'cat': cat,
       't': title,
@@ -171,11 +297,57 @@ Future<String?> talkWrite(Complex c, {required String cat, required String title
       'done': false,
       'ph': [for (final p in photos) base64Encode(p)],
       'th': [for (final p in thumbs) base64Encode(p)],
-    });
+      'av': myFace(),
+      'v': 0,
+    };
+    try {
+      await db.collection('dn_posts').add(doc);
+    } catch (_) {
+      await db.collection('dn_posts').add(doc..remove('av')..remove('v')); // 규칙이 옛 모양일 때
+    }
     talkTick.value++;
     return null;
   } catch (_) {
     return '올리지 못했어요';
+  }
+}
+
+// 조회수: 한 휴대폰에서 한 글은 한 번만
+Future<TalkPost> talkView(TalkPost p) async {
+  if (me == null) return p;
+  final k = 'talk.seen.${p.id}';
+  if (await prefGet(k) != null) return p;
+  try {
+    await db.collection('dn_posts').doc(p.id).update({'v': fs.FieldValue.increment(1)});
+    await prefSet(k, '1');
+    talkTick.value++;
+    return p.copy(views: p.views + 1);
+  } catch (_) {
+    return p;
+  }
+}
+
+// 공감: 한 사람이 한 글에 하나 (다른 걸 누르면 바꿈, 같은 걸 다시 누르면 취소)
+Future<String> talkMyReact(TalkPost p) async => await prefGet('talk.react.${p.id}') ?? '';
+Future<TalkPost?> talkToggleReact(TalkPost p, String key) async {
+  if (me == null) return null;
+  final old = await talkMyReact(p);
+  final r = Map<String, int>.of(p.reacts);
+  try {
+    final ref = db.collection('dn_posts').doc(p.id);
+    if (old.isNotEmpty) {
+      await ref.update({'r.$old': fs.FieldValue.increment(-1)});
+      r[old] = ((r[old] ?? 1) - 1).clamp(0, 1 << 30);
+    }
+    if (old != key) {
+      await ref.update({'r.$key': fs.FieldValue.increment(1)});
+      r[key] = (r[key] ?? 0) + 1;
+    }
+    await prefSet('talk.react.${p.id}', old == key ? '' : key);
+    talkTick.value++;
+    return p.copy(reacts: r);
+  } catch (_) {
+    return null;
   }
 }
 
@@ -205,7 +377,7 @@ Future<List<TalkComment>> talkComments(TalkPost p) async {
     return [
       for (final d in q.docs)
         TalkComment(d.id, '${d.data()['b'] ?? ''}', '${d.data()['uid'] ?? ''}', '${d.data()['name'] ?? ''}',
-            (d.data()['at'] is fs.Timestamp) ? (d.data()['at'] as fs.Timestamp).toDate() : DateTime.now()),
+            (d.data()['at'] is fs.Timestamp) ? (d.data()['at'] as fs.Timestamp).toDate() : DateTime.now(), d.data()['av'] is String ? d.data()['av'] as String : ''),
     ]..sort((a, b) => a.at.compareTo(b.at));
   } catch (_) {
     return const [];
@@ -217,7 +389,13 @@ Future<String?> talkComment(TalkPost p, String body) async {
   if (u == null) return '로그인이 필요해요';
   try {
     final ref = db.collection('dn_posts').doc(p.id);
-    await ref.collection('cm').add({'b': body, 'uid': u.uid, 'name': talkName(), 'at': fs.FieldValue.serverTimestamp()});
+    await myAv();
+    final cm = {'b': body, 'uid': u.uid, 'name': talkName(), 'at': fs.FieldValue.serverTimestamp(), 'av': myFace()};
+    try {
+      await ref.collection('cm').add(cm);
+    } catch (_) {
+      await ref.collection('cm').add(cm..remove('av'));
+    }
     try {
       await ref.update({'n': fs.FieldValue.increment(1), 'ca': fs.FieldValue.serverTimestamp()});
     } catch (_) {
@@ -365,7 +543,7 @@ class _TalkRow extends StatelessWidget {
       padding: EdgeInsets.symmetric(vertical: compact ? 10 : 12),
       decoration: BoxDecoration(border: last ? null : const Border(bottom: BorderSide(color: kLine))),
       child: Row(children: [
-        Emo(p.face, size: compact ? 40 : 46),
+        Face(p.face, size: compact ? 40 : 46),
         const SizedBox(width: 10),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -376,7 +554,11 @@ class _TalkRow extends StatelessWidget {
             const SizedBox(height: 1),
             Text(p.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, letterSpacing: -0.3)),
             const SizedBox(height: 2),
-            Text([p.name, if (dong.isNotEmpty) dong, ago(p.at)].join(' · '), maxLines: 1, overflow: TextOverflow.ellipsis, style: T.tiny),
+            Row(children: [
+              Flexible(child: Text([p.name, if (dong.isNotEmpty) dong, ago(p.at)].join(' · '), maxLines: 1, overflow: TextOverflow.ellipsis, style: T.tiny)),
+              if (p.views > 0) Text('  조회 ${p.views}', style: T.tiny),
+              if (p.reactTotal > 0) ...[const SizedBox(width: 6), const Emo('d_love', size: 14), Text(' ${p.reactTotal}', style: T.tiny)],
+            ]),
           ]),
         ),
         if (p.photoCount > 0) ...[
@@ -407,7 +589,10 @@ class PetTalkPage extends StatefulWidget {
 
 class _PetTalkPageState extends State<PetTalkPage> {
   List<TalkPost>? posts;
+  List<TalkPost> extra = const []; // 우리 구 글이 적을 때 아래에 잇는 전국 인기 글
   String cat = 'all';
+  bool nation = false; // 12-03: 우리 구 · 전국 멍냥톡
+  bool hot = false; // 인기순
 
   @override
   void initState() {
@@ -426,39 +611,87 @@ class _PetTalkPageState extends State<PetTalkPage> {
 
   Future<void> _load() async {
     await loadKids();
-    final l = await talkPosts(widget.complex);
-    if (mounted) setState(() => posts = l);
+    final n = nation;
+    final l = await talkPosts(widget.complex, nation: n);
+    var ex = <TalkPost>[];
+    if (!n && l.length < 8) {
+      final since = DateTime.now().subtract(const Duration(days: 14));
+      ex = (await talkPosts(widget.complex, nation: true)).where((p) => p.at.isAfter(since)).toList()..sort((a, b) => b.hot.compareTo(a.hot));
+      ex = ex.take(5).toList();
+    }
+    if (mounted && n == nation) {
+      setState(() {
+        posts = l;
+        extra = ex;
+      });
+    }
+  }
+
+  void _scope(bool v) {
+    if (nation == v) return;
+    setState(() {
+      nation = v;
+      posts = null;
+      extra = const [];
+    });
+    _load();
   }
 
   Future<void> _write() async {
     if (!await needLogin(context, why: '소통방 글')) return;
     if (!mounted) return;
-    await Navigator.of(context).push(MaterialPageRoute(builder: (_) => _WritePage(complex: widget.complex, cat: cat == 'all' ? 'free' : cat)));
+    await Navigator.of(context).push(MaterialPageRoute(builder: (_) => _WritePage(complex: widget.complex, nation: nation, cat: cat == 'all' ? 'free' : cat)));
   }
+
+  void _open(TalkPost p) => Navigator.of(context).push(MaterialPageRoute(builder: (_) => _PostPage(complex: widget.complex, post: p)));
 
   @override
   Widget build(BuildContext context) {
     final c = widget.complex;
     final room = talkRoomName(c);
     final all = posts;
-    final l = all == null ? null : (cat == 'all' ? all : all.where((p) => p.cat == cat).toList());
+    final l = all == null ? null : (cat == 'all' ? all.toList() : all.where((p) => p.cat == cat).toList());
+    if (hot && l != null) l.sort((a, b) => b.hot.compareTo(a.hot));
     return DetailPage(
-      title: '$room 멍냥 소통방',
+      title: '멍냥 소통방',
       icon: 'pet',
       white: false,
+      actions: [
+        if (me != null) IconButton(tooltip: '내 프로필 그림', onPressed: () => pickAv(context), icon: const MyFace(size: 30)),
+      ],
       body: Stack(children: [
         RefreshIndicator(
           onRefresh: _load,
-          child: ListView(padding: EdgeInsets.fromLTRB(0, 16, 0, 100 + MediaQuery.of(context).viewPadding.bottom), children: [
+          child: ListView(padding: EdgeInsets.fromLTRB(0, 0, 0, 100 + MediaQuery.of(context).viewPadding.bottom), children: [
+            // 12-03: 가는 선 가로 탭 (우리 구 · 전국 멍냥톡) — 니즈콕 소통방과 같은 모양
+            Container(
+              decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: kLine))),
+              child: Row(children: [
+                for (final (v, label) in [(false, '$room 멍냥톡'), (true, '전국 멍냥톡')])
+                  Expanded(
+                    child: InkWell(
+                      onTap: () => _scope(v),
+                      child: Container(
+                        height: 44,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(border: Border(bottom: BorderSide(color: nation == v ? kInk : Colors.transparent))),
+                        child: Text(label,
+                            style: TextStyle(fontSize: 14.5, letterSpacing: -0.4, fontWeight: nation == v ? FontWeight.w700 : FontWeight.w400, color: nation == v ? kInk : kMute)),
+                      ),
+                    ),
+                  ),
+              ]),
+            ),
+            const SizedBox(height: 16),
             // 머리: 스티커가 모여 있는 인사
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: kPad),
               child: Row(children: [
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    MixTitle(room, '반려인 이웃', size: 17),
+                    MixTitle(nation ? '전국' : room, '반려인 이웃', size: 17),
                     const SizedBox(height: 3),
-                    Text('자랑도, 질문도, 산책 친구 찾기도 여기서', style: T.small),
+                    Text(nation ? '전국 멍이·냥이 집사들과 자랑하고 물어봐요' : '자랑도, 질문도, 산책 친구 찾기도 여기서', style: T.small),
                   ]),
                 ),
                 Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
@@ -498,7 +731,26 @@ class _PetTalkPageState extends State<PetTalkPage> {
                 ],
               ]),
             ),
-            const SizedBox(height: 12),
+            // 전체 N개 + 최신순 | 인기순
+            Padding(
+              padding: const EdgeInsets.fromLTRB(kPad, 10, kPad - 4, 6),
+              child: Row(children: [
+                Text.rich(TextSpan(children: [
+                  TextSpan(text: cat == 'all' ? '전체 ' : '${talkCatName(cat)} '),
+                  TextSpan(text: '${l?.length ?? 0}', style: const TextStyle(fontWeight: FontWeight.w800)),
+                  const TextSpan(text: '개'),
+                ]), style: const TextStyle(fontSize: 12.5, color: kInk)),
+                const Spacer(),
+                for (final (v, t) in [(false, '최신순'), (true, '인기순')])
+                  InkWell(
+                    onTap: () => setState(() => hot = v),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+                      child: Text(t, style: TextStyle(fontSize: 12.5, color: hot == v ? kInk : kMute, fontWeight: hot == v ? FontWeight.w700 : FontWeight.w400)),
+                    ),
+                  ),
+              ]),
+            ),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: kPad),
               child: me == null
@@ -522,15 +774,33 @@ class _PetTalkPageState extends State<PetTalkPage> {
                                   _TalkRow(
                                     p: l[i],
                                     last: i == l.length - 1,
-                                    onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => _PostPage(complex: c, post: l[i]))),
+                                    onTap: () => _open(l[i]),
                                   ),
                               ]),
                             ),
             ),
+            // 우리 구 글이 적으면 전국 인기 글을 이어서 (빈 방처럼 보이지 않게)
+            if (!nation && extra.isNotEmpty && cat == 'all' && me != null) ...[
+              Padding(
+                padding: const EdgeInsets.fromLTRB(kPad, 22, kPad, 8),
+                child: Row(children: [
+                  const MixTitle('전국 멍냥톡', '인기 글', size: 15),
+                  const Spacer(),
+                  InkWell(onTap: () => _scope(true), child: const Text('전국 멍냥톡 가기 ›', style: TextStyle(fontSize: 12.5, color: kSub))),
+                ]),
+              ),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: kPad),
+                child: Container(
+                  decoration: cardBox(),
+                  child: Column(children: [for (var i = 0; i < extra.length; i++) _TalkRow(p: extra[i], last: i == extra.length - 1, onTap: () => _open(extra[i]))]),
+                ),
+              ),
+            ],
             const SizedBox(height: 12),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: kPad),
-              child: Text('$room 이웃이 함께 보는 방이에요 · 로그인한 이웃만 볼 수 있어요 · 불편한 글은 글 안에서 신고해 주세요', style: T.tiny),
+              child: Text('${nation ? '전국 반려인' : '$room 이웃'}이 함께 보는 방이에요 · 로그인한 이웃만 볼 수 있어요 · 불편한 글은 글 안에서 신고해 주세요', style: T.tiny),
             ),
           ]),
         ),
@@ -600,6 +870,29 @@ class _PostPageState extends State<_PostPage> {
   void initState() {
     super.initState();
     _load();
+    () async {
+      mine = await talkMyReact(p);
+      final v = await talkView(p);
+      if (mounted) setState(() => p = v);
+    }();
+  }
+
+  String mine = ''; // 내가 누른 공감
+
+  Future<void> _react(String k) async {
+    if (!await needLogin(context, why: '공감')) return;
+    HapticFeedback.selectionClick();
+    final n = await talkToggleReact(p, k);
+    if (n == null) {
+      if (mounted) toast(context, '잠시 뒤 다시 눌러 주세요');
+      return;
+    }
+    if (mounted) {
+      setState(() {
+        p = n;
+        mine = mine == k ? '' : k;
+      });
+    }
   }
 
   @override
@@ -649,7 +942,7 @@ class _PostPageState extends State<_PostPage> {
     if (!mounted || act == null) return;
     if (act == 'done') {
       if (await talkSetDone(p, !p.done) && mounted) {
-        setState(() => p = TalkPost(p.id, p.cat, p.title, p.body, p.uid, p.name, p.area, p.at, p.photos, p.thumbs, p.comments, !p.done));
+        setState(() => p = p.copy(done: !p.done));
       }
     } else if (act == 'del') {
       if (await talkDelete(p) && mounted) Navigator.pop(context);
@@ -670,7 +963,7 @@ class _PostPageState extends State<_PostPage> {
         Expanded(
           child: ListView(padding: const EdgeInsets.fromLTRB(kPad, 18, kPad, 20), children: [
             Row(children: [
-              Emo(p.face, size: 52),
+              Face(p.face, size: 52),
               const SizedBox(width: 10),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -690,7 +983,33 @@ class _PostPageState extends State<_PostPage> {
               const SizedBox(height: 12),
               ClipRRect(borderRadius: BorderRadius.circular(12), child: Image.memory(p.photo(i), fit: BoxFit.cover, gaplessPlayback: true)),
             ],
-            const SizedBox(height: 22),
+            const SizedBox(height: 18),
+            // 공감 스티커 다섯 (12-03) — 누르면 통통 튐
+            Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+              for (final (k, label, emo) in kReacts)
+                InkWell(
+                  borderRadius: BorderRadius.circular(12),
+                  onTap: () => _react(k),
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 200),
+                    width: 60,
+                    padding: const EdgeInsets.symmetric(vertical: 6),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(12),
+                      color: mine == k ? const Color(0xFFFFF3D6) : Colors.transparent,
+                      border: Border.all(color: mine == k ? kPoint : Colors.transparent),
+                    ),
+                    child: Column(children: [
+                      AnimatedScale(scale: mine == k ? 1.15 : 1, duration: const Duration(milliseconds: 220), curve: Curves.easeOutBack, child: Emo(emo, size: 38)),
+                      const SizedBox(height: 2),
+                      Text((p.reacts[k] ?? 0) > 0 ? '${p.reacts[k]}' : label, style: TextStyle(fontSize: 10.5, color: mine == k ? kInk : kSub, fontWeight: mine == k ? FontWeight.w800 : FontWeight.w500)),
+                    ]),
+                  ),
+                ),
+            ]),
+            const SizedBox(height: 6),
+            Text(['조회 ${p.views}', if (p.reactTotal > 0) '공감 ${p.reactTotal}'].join(' · '), textAlign: TextAlign.right, style: T.tiny),
+            const SizedBox(height: 12),
             Container(height: 1, color: kLine),
             const SizedBox(height: 14),
             Text(l == null ? '댓글' : '댓글 ${l.length}', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800)),
@@ -763,7 +1082,7 @@ class _CommentRow extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8),
       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Emo(avatarOf(cm.uid), size: 34),
+        Face(cm.face, size: 34),
         const SizedBox(width: 8),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -835,15 +1154,14 @@ class _Pic {
 class _WritePage extends StatefulWidget {
   final Complex complex;
   final String cat;
-  const _WritePage({required this.complex, required this.cat});
+  final bool nation;
+  const _WritePage({required this.complex, required this.cat, this.nation = false});
   @override
   State<_WritePage> createState() => _WritePageState();
 }
 
 class _WritePageState extends State<_WritePage> {
   late String cat = widget.cat;
-  late String mood = '${kids.value.isNotEmpty && kids.value.first.kind == '고양이' ? 'c' : 'd'}_wow';
-  late String moodKind = mood.substring(0, 1);
   final title = TextEditingController();
   final body = TextEditingController();
   final pics = <_Pic>[];
@@ -886,7 +1204,7 @@ class _WritePageState extends State<_WritePage> {
       return;
     }
     setState(() => busy = true);
-    final e = await talkWrite(widget.complex, cat: cat, title: t, body: ':emo:$mood:\n${body.text.trim()}', photos: [for (final p in pics) p.full], thumbs: [for (final p in pics) p.thumb]);
+    final e = await talkWrite(widget.complex, nation: widget.nation, cat: cat, title: t, body: body.text.trim(), photos: [for (final p in pics) p.full], thumbs: [for (final p in pics) p.thumb]);
     if (!mounted) return;
     setState(() => busy = false);
     if (e != null) {
@@ -903,55 +1221,18 @@ class _WritePageState extends State<_WritePage> {
       title: '소통방 글쓰기',
       icon: 'pet',
       body: ListView(padding: const EdgeInsets.fromLTRB(kPad, 16, kPad, 30), children: [
+        // 12-03: 글쓴이 얼굴 = 내 프로필 그림 (누르면 바꾸기)
         Row(children: [
-          Emo(mood, size: 56),
+          InkWell(customBorder: const CircleBorder(), onTap: () => pickAv(context), child: const MyFace(size: 56)),
           const SizedBox(width: 10),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(talkName(), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
-              Text('${talkRoomName(widget.complex)} 이웃에게 보여요 · 지금 기분: ${kEmoLabel[mood.substring(2)] ?? ''}', style: T.tiny),
+              Text(widget.nation ? '전국 반려인 이웃에게 보여요' : '${talkRoomName(widget.complex)} 이웃에게 보여요', style: T.tiny),
             ]),
           ),
+          TextButton(onPressed: () => pickAv(context), child: const Text('프로필 그림 바꾸기', style: TextStyle(fontSize: 12, color: kSub))),
         ]),
-        const SizedBox(height: 14),
-        // 지금 기분 고르기 — 글 목록에 이 캐릭터가 얼굴로 나옴 (콕플 후기처럼)
-        Container(
-          decoration: cardBox(r: 12),
-          padding: const EdgeInsets.fromLTRB(12, 10, 12, 8),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Row(children: [
-              const Expanded(child: Text('지금 기분은?', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800))),
-              for (final k in [('c', '냥이'), ('d', '멍이')]) ...[
-                const SizedBox(width: 6),
-                _Chip(k.$2, on: moodKind == k.$1, onTap: () => setState(() {
-                  moodKind = k.$1;
-                  mood = '${k.$1}_${mood.substring(2)}';
-                })),
-              ],
-            ]),
-            const SizedBox(height: 8),
-            SizedBox(
-              height: 64,
-              child: ListView(scrollDirection: Axis.horizontal, children: [
-                for (final n in kEmoNames)
-                  InkWell(
-                    borderRadius: BorderRadius.circular(12),
-                    onTap: () => setState(() => mood = '${moodKind}_$n'),
-                    child: Container(
-                      width: 60,
-                      margin: const EdgeInsets.only(right: 4),
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(12),
-                        color: mood == '${moodKind}_$n' ? const Color(0xFFFFF3D6) : null,
-                        border: Border.all(color: mood == '${moodKind}_$n' ? kPoint : Colors.transparent),
-                      ),
-                      child: Center(child: Emo('${moodKind}_$n', size: 48)),
-                    ),
-                  ),
-              ]),
-            ),
-          ]),
-        ),
         const SizedBox(height: 16),
         Wrap(spacing: 6, runSpacing: 6, children: [
           for (final x in kTalkCats) _Chip(x.$2, on: cat == x.$1, onTap: () => setState(() => cat = x.$1)),
