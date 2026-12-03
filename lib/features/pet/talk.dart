@@ -704,20 +704,6 @@ class _PetTalkPageState extends State<PetTalkPage> {
                     Positioned(left: 70, top: 6, child: Emo('c_lol', size: 48)),
                   ]),
                 ),
-                const SizedBox(height: 6),
-                InkWell(
-                  borderRadius: BorderRadius.circular(16),
-                  onTap: _write,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
-                    decoration: BoxDecoration(color: kPoint, borderRadius: BorderRadius.circular(16)),
-                    child: const Row(mainAxisSize: MainAxisSize.min, children: [
-                      Icon(Icons.edit_rounded, size: 14, color: Colors.white),
-                      SizedBox(width: 5),
-                      Text('글쓰기', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: Colors.white)),
-                    ]),
-                  ),
-                ),
                 ]),
               ]),
             ),
@@ -731,7 +717,8 @@ class _PetTalkPageState extends State<PetTalkPage> {
                 ],
               ]),
             ),
-            // 전체 N개 + 최신순 | 인기순
+            // 전체 N개 + 최신순 | 인기순 (로그인 전엔 숨김)
+            if (me != null)
             Padding(
               padding: const EdgeInsets.fromLTRB(kPad, 10, kPad - 4, 6),
               child: Row(children: [
